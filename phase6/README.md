@@ -23,3 +23,15 @@ Phase 6 evaluates remediation due dates each day, generates deduplicated reminde
 2. Import the n8n workflow and assign the existing protected webhook and Supabase server credentials.
 3. Seed and run the controlled cycle, then run the following-day repeat cycle.
 4. Verify queue, dispatch and audit counts before publishing the workflow.
+
+## Controlled test result
+
+Completed on 29 November 2026 using four controlled remediation actions.
+
+- First cycle: 9 generated, 9 sent, 0 failed
+- Following-day cycle: 4 generated, 4 sent, 0 failed
+- Coverage: upcoming due, due today, overdue, repeated overdue, Business Unit, Compliance and management escalation
+- Total reminders sent: 13
+- Delivery events: 39 (queued, dispatch started and sent)
+- Immutable audit events: 26 (reminder queued and reminder sent)
+- Published workflow: daily at 9:00 AM Asia/Kuala_Lumpur plus protected manual cycle
