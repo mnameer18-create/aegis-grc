@@ -1,4 +1,6 @@
-# AEGIS Phase 3 — Regulatory RAG MVP
+# Noventra Phase 3 — Regulatory Document Ingestion & Requirements Library
+
+**Status:** Complete and integrated
 
 This branch adds a source-grounded Regulatory Intelligence proof of concept without changing the working Phase 2 production path.
 
@@ -147,3 +149,13 @@ Once the grounded test passes:
 3. add document version and supersession controls;
 4. route the existing Aegis `aegis-ai` gateway to the grounded query workflow;
 5. display clickable sources inside the Aegis UI.
+
+
+## Secure upload integration — completed 29 November 2026
+
+- The canonical Noventra regulatory upload control now writes PDFs to the private `noventra-compliance-files` Supabase Storage bucket.
+- Storage paths are owner-bound by authenticated user ID and protected by RLS.
+- `register_secure_upload_v1` verifies the object, records the upload job and writes an audit event.
+- The published `Noventra | Secure Upload Intake v1 | Phases 3–5` workflow verifies the user session, claims the job, extracts the PDF, performs AI clause extraction, calls the controlled ingestion RPC and completes the job.
+- The controlled integration test completed the regulatory job with owner binding and three audit events: registered, claimed and completed.
+- The existing iOS-style Noventra interface was preserved; the integration was added behind the existing upload sheet.
