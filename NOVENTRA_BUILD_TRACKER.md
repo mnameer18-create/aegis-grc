@@ -66,13 +66,14 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Verified closure
 - [x] Controlled Phase 5 lifecycle created action `94a214f9-eedb-4342-ae0e-8f328e6ac7ce`, approved one evidence item and one due-date extension, verified closure, and preserved six immutable audit events
 
-## Phase 6 — Reminder, Due Date & Escalation Engine ⬜
-- [ ] Upcoming-due reminders
-- [ ] Due-date reminders
-- [ ] Overdue flagging
-- [ ] Repeated reminders
-- [ ] BU / Compliance / management escalation
-- [ ] Audit reminder events
+## Phase 6 — Reminder, Due Date & Escalation Engine ✅
+- [x] Upcoming-due reminders
+- [x] Due-date reminders
+- [x] Overdue flagging
+- [x] Repeated reminders
+- [x] BU / Compliance / management escalation
+- [x] Audit reminder events
+- [x] Controlled Phase 6 test sent 13 reminders across two cycles with zero failures, including owner, BU, Compliance and management routing; preserved 39 delivery events and 26 immutable audit events
 
 ## Phase 7 — Regulatory CET / Control Effectiveness Testing ⬜
 - [ ] Regulatory requirement → control mapping
@@ -124,4 +125,4 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [ ] Performance/scaling review
 
 ## Current build position
-Phase 1 through Phase 5 are complete. Phase 5 now converts human-confirmed gaps into owned remediation actions; records Business Unit, owner, severity and due dates; controls evidence submission and Compliance review; routes due-date extensions for approval; blocks closure without approved evidence; and preserves the full lifecycle in the audit trail. The controlled test closed action `94a214f9-eedb-4342-ae0e-8f328e6ac7ce` with one approved evidence item, an approved effective due date of 31 December 2026, and six lifecycle audit events. Next build stage: Phase 6 — Reminder, Due Date & Escalation Engine.
+Phase 1 through Phase 6 are complete. Phase 6 now evaluates remediation due dates daily; issues upcoming and due-today reminders; flags overdue actions; caps and deduplicates repeated notices; escalates through Business Unit, Compliance and management; and records queue plus dispatch events in the audit trail. The controlled test sent 13 reminders across two cycles with zero failures, recorded 39 delivery events and preserved 26 audit events. Next build stage: Phase 7 — Regulatory CET / Control Effectiveness Testing.
