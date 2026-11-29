@@ -145,3 +145,5 @@ From this point forward, a phase is marked ✅ only when its backend/workflow ca
 - Future UI changes must preserve this visual direction unless explicitly approved otherwise.
 
 - **Noventra v0.4.1** — user-facing brand capitalization standardized to “Noventra” across the canonical UI; technical identifiers remain unchanged for compatibility.
+
+- **Noventra v0.4.2** — capitalized the visible Noventra logo mark from “n” to “N” on both the sign-in screen and authenticated application header.
