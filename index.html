@@ -32,13 +32,14 @@
 </div>
 <div id="toast-root"></div>
 <script>
-(()=>{'use strict';
+(async()=>{'use strict';
 const SUPABASE_URL='https://ekndgnhiivfoczewmgpz.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_idd-JynLjOlmeEY4_lXQGQ_mTDg-8R1';
 const AI_URL=SUPABASE_URL+'/functions/v1/aegis-ai';
 const UPLOAD_WEBHOOK_URL='https://woolly-mediumblue-frog-03.hostingersite.com/webhook/noventra-secure-upload-intake-v1';
 const UPLOAD_BUCKET='noventra-compliance-files';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const createClient=window.supabase?.createClient||(await import('https://esm.sh/@supabase/supabase-js@2')).createClient;
+const sb=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const KEY='noventra-v04-ui-state';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
 const state={page:'home',user:'',uploads:Array.isArray(saved.uploads)?saved.uploads:[],context:{regulatory_documents:[],remediation_actions:[]}};
 const pages=[['home','⌂','Dashboard'],['regulatory','▤','Reg Library'],['gap','◇','Gap Assess'],['remediation','◷','Remediation'],['reminders','↗','Reminders'],['cet','◉','CET Testing'],['ai','✧','Intelligence'],['reports','▥','Reports'],['audit','☷','Audit']];
