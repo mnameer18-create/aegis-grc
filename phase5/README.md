@@ -23,3 +23,14 @@ Phase 5 converts confirmed Phase 4 gaps into controlled remediation actions and 
 2. Import the n8n workflow and assign the existing protected webhook and Supabase server credentials.
 3. Run the controlled lifecycle test.
 4. Publish the workflow and deploy the UI.
+
+## Controlled test result
+
+Completed on 29 November 2026 against confirmed Phase 4 finding `6040ad0a-aaa3-4996-87b0-a40f53993e5b`.
+
+- Remediation action: `94a214f9-eedb-4342-ae0e-8f328e6ac7ce`
+- Evidence: one submitted, one approved, zero pending
+- Date extension: approved; effective due date 31 December 2026
+- Closure: verified and closed
+- Audit trail: six ordered lifecycle events
+- n8n workflow: published with six protected endpoints and existing server-side credentials
