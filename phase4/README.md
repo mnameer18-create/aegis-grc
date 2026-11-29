@@ -36,3 +36,12 @@ A synthetic internal Customer Due Diligence and Beneficial Ownership Policy with
 - Audit events written for assessment creation and reviewer confirmation
 
 AI outcomes remain proposals until confirmed by a reviewer.
+
+
+## Canonical upload integration — completed 29 November 2026
+
+- The internal-document upload sheet in the main Noventra UI now stores PDFs in private Supabase Storage under the authenticated user's folder.
+- Upload metadata carries document type, Business Unit and the selected regulatory document into a secure upload job.
+- The shared published intake workflow verifies the user session, claims the job, extracts the internal PDF and invokes the protected Phase 4 gap-assessment workflow.
+- The controlled integration test completed the internal-document job with owner binding and three audit events: registered, claimed and completed.
+- No visual reset was introduced; Phase 4 remains inside the iOS-style Noventra shell.
