@@ -81,12 +81,16 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Audit reminder events
 - [x] Controlled Phase 6 test sent 13 reminders across two cycles with zero failures, including owner, BU, Compliance and management routing; preserved 39 delivery events and 26 immutable audit events
 
-## Phase 7 — Regulatory CET / Control Effectiveness Testing ⬜
-- [ ] Regulatory requirement → control mapping
-- [ ] Test frequency / methodology / evidence
-- [ ] Tester and reviewer
-- [ ] Effective / Partially Effective / Ineffective / Not Tested / Not Applicable
-- [ ] Auto-create remediation from ineffective control
+## Phase 7 — Regulatory CET / Control Effectiveness Testing ✅
+- [x] Regulatory requirement → control mapping
+- [x] Test frequency / methodology / evidence
+- [x] Tester and independent reviewer
+- [x] Effective / Partially Effective / Ineffective / Not Tested / Not Applicable
+- [x] Auto-create remediation from ineffective control
+- [x] Native CET workspace integrated into the canonical iOS-style Noventra shell
+- [x] Protected n8n workflow configured and published
+- [x] Controlled Phase 7 lifecycle mapped 4 requirements to 4 controls, tested and independently reviewed 4 items, approved 3 evidence records, calculated a 50% ineffective rating and automatically created 1 high-severity remediation action
+- [x] Verified latest database summary as approved with 1 Effective, 1 Partially Effective, 1 Ineffective and 1 Not Applicable result; verified 14 recent CET audit events across the two controlled executions
 
 ## Phase 8 — Configurable Workflow & Form Builder ⬜
 - [ ] Workflow builder
@@ -131,21 +135,18 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [ ] Performance/scaling review
 
 ## Current build position
-Phases 1, 2 and 6 are complete. Phases 3–5 have completed backend/controlled-test capability and now have audited UI workspaces, but remain 🟡 until the user-facing file upload controls are connected to secure Supabase Storage and the corresponding ingestion/extraction/evidence records. Phase 7 will not be treated as the next completion target until these cross-phase integration gaps are closed. The main Noventra UI is the canonical product shell for all future phase work.
-
+Phases 1, 2, 6 and 7 are complete. Phases 3–5 have completed backend/controlled-test capability and audited UI workspaces, but remain 🟡 until the user-facing file upload controls are connected to secure Supabase Storage and the corresponding ingestion/extraction/evidence records. The main Noventra UI remains the canonical product shell. The next numbered build phase is Phase 8, while the Phase 3–5 integration gaps remain visible and must be closed before production readiness.
 
 ## UI completion gate
-From this point forward, a phase is marked ✅ only when its backend/workflow capability, Noventra UI integration, end-to-end user flow, and audit check are all complete. Standalone phase pages are development workspaces only and must render inside the canonical Noventra shell before completion.
-
+A phase is marked ✅ only when its backend/workflow capability, Noventra UI integration, end-to-end user flow and audit check are complete. Standalone phase pages are development workspaces only and must render inside the canonical Noventra shell before completion.
 
 ## UI version control
 - **Noventra v0.3** — original Apple-inspired intelligence concept: liquid-glass surfaces, soft gradients, floating bottom dock, Noventra orb, rounded sheets and subtle motion.
 - **Pre-v0.4 rollback snapshot** — branch `noventra-canonical-pre-ios-restore-2026-11-29` preserves the clean canonical structure before visual restoration.
 - **Noventra v0.4** — restored original Apple-inspired design direction on the canonical UI while preserving Phase 3–6 module integration, corrected phase status, upload integration gates, authentication and live AI foundation.
-- Future UI changes must preserve this visual direction unless explicitly approved otherwise.
-
 - **Noventra v0.4.1** — user-facing brand capitalization standardized to “Noventra” across the canonical UI; technical identifiers remain unchanged for compatibility.
-
 - **Noventra v0.4.2** — capitalized the visible Noventra logo mark from “n” to “N” on both the sign-in screen and authenticated application header.
-
 - **Noventra v0.4.3** — restored Home as the operational Compliance Dashboard with regulatory, gap, remediation, overdue, evidence-review, escalation and CET-readiness widgets; Build Audit remains separate.
+- **Pre-Phase 7 rollback snapshot** — branch `noventra-pre-phase7-2026-11-29` preserves v0.4.3 before CET integration.
+- **Noventra v0.5.0** — added the native Regulatory CET workspace, CET dashboard signals, reports and build-audit status within the existing iOS-style liquid-glass system. No visual-direction reset or traditional enterprise-UI drift.
+- Future UI changes must preserve this visual direction unless explicitly approved otherwise.
