@@ -30,7 +30,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Reminder / escalation rule definitions (migration prepared)
 - [x] Apply and verify Phase 2 completion migration in Supabase
 
-## Phase 3 — Regulatory Document Ingestion & Requirements Library ✅
+## Phase 3 — Regulatory Document Ingestion & Requirements Library 🟡
 - [x] Controlled clause-ingestion RPC
 - [x] Version/checksum duplicate protection
 - [x] Page/section/source traceability contract
@@ -50,7 +50,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Filters for S/G, applicability and review status
 - [x] Compliance applicability confirmation UI
 
-## Phase 4 — AI Gap Assessment Engine ✅
+## Phase 4 — AI Gap Assessment Engine 🟡
 - [x] Upload/select internal Policy, SOP/OSOPM and Process documents
 - [x] User-facing internal document upload UI added
 - [ ] Connect internal document upload UI to secure storage/extraction workflow
@@ -61,7 +61,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Assessment summary and history
 - [x] Controlled Phase 4 test compared 8 BNM clauses with 4 internal-policy sections, stored 8 findings, and verified reviewer confirmation plus pending-review history
 
-## Phase 5 — Action, Remediation & Evidence Management ✅
+## Phase 5 — Action, Remediation & Evidence Management 🟡
 - [x] Convert gaps to actions
 - [x] Assign Business Unit, owner, severity and due date
 - [x] Evidence upload/submission
@@ -131,4 +131,8 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [ ] Performance/scaling review
 
 ## Current build position
-Phase 1 through Phase 6 are complete. Phase 6 now evaluates remediation due dates daily; issues upcoming and due-today reminders; flags overdue actions; caps and deduplicates repeated notices; escalates through Business Unit, Compliance and management; and records queue plus dispatch events in the audit trail. The controlled test sent 13 reminders across two cycles with zero failures, recorded 39 delivery events and preserved 26 audit events. Next build stage: Phase 7 — Regulatory CET / Control Effectiveness Testing.
+Phases 1, 2 and 6 are complete. Phases 3–5 have completed backend/controlled-test capability and now have audited UI workspaces, but remain 🟡 until the user-facing file upload controls are connected to secure Supabase Storage and the corresponding ingestion/extraction/evidence records. Phase 7 will not be treated as the next completion target until these cross-phase integration gaps are closed. The main Noventra UI is the canonical product shell for all future phase work.
+
+
+## UI completion gate
+From this point forward, a phase is marked ✅ only when its backend/workflow capability, Noventra UI integration, end-to-end user flow, and audit check are all complete. Standalone phase pages are development workspaces only and must render inside the canonical Noventra shell before completion.
