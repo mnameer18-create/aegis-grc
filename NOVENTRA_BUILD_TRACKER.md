@@ -30,7 +30,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Reminder / escalation rule definitions (migration prepared)
 - [x] Apply and verify Phase 2 completion migration in Supabase
 
-## Phase 3 — Regulatory Document Ingestion & Requirements Library 🟡
+## Phase 3 — Regulatory Document Ingestion & Requirements Library ✅
 - [x] Controlled clause-ingestion RPC
 - [x] Version/checksum duplicate protection
 - [x] Page/section/source traceability contract
@@ -44,16 +44,18 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Protected extracted-text clause ingestion workflow tested and published
 - [x] Requirements Library frontend
 - [x] User-facing BNM document upload UI added
-- [ ] Connect upload UI to secure Supabase Storage + ingestion workflow
+- [x] Connect upload UI to secure Supabase Storage + ingestion workflow
+- [x] Owner-bound regulatory upload job completed through registered → claimed → completed with three immutable audit events
 - [x] Requirements Library server-side search/filter API prepared
 - [x] Search by document / clause / requirement
 - [x] Filters for S/G, applicability and review status
 - [x] Compliance applicability confirmation UI
 
-## Phase 4 — AI Gap Assessment Engine 🟡
+## Phase 4 — AI Gap Assessment Engine ✅
 - [x] Upload/select internal Policy, SOP/OSOPM and Process documents
 - [x] User-facing internal document upload UI added
-- [ ] Connect internal document upload UI to secure storage/extraction workflow
+- [x] Connect internal document upload UI to secure storage/extraction workflow
+- [x] Owner-bound internal-document upload job completed through registered → claimed → completed with three immutable audit events
 - [x] Clause-by-clause regulatory comparison
 - [x] AI proposed outcome: Compliant / Partially Compliant / Non-Compliant / Not Applicable
 - [x] Source evidence and rationale
@@ -61,12 +63,13 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Assessment summary and history
 - [x] Controlled Phase 4 test compared 8 BNM clauses with 4 internal-policy sections, stored 8 findings, and verified reviewer confirmation plus pending-review history
 
-## Phase 5 — Action, Remediation & Evidence Management 🟡
+## Phase 5 — Action, Remediation & Evidence Management ✅
 - [x] Convert gaps to actions
 - [x] Assign Business Unit, owner, severity and due date
 - [x] Evidence upload/submission
 - [x] User-facing remediation evidence upload UI added
-- [ ] Connect evidence upload UI to secure storage and action/evidence records
+- [x] Connect evidence upload UI to secure storage and action/evidence records
+- [x] Evidence upload target validated against an open remediation action and completed with three immutable audit events
 - [x] Compliance evidence review
 - [x] Date extension approval
 - [x] Verified closure
@@ -135,7 +138,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [ ] Performance/scaling review
 
 ## Current build position
-Phases 1, 2, 6 and 7 are complete. Phases 3–5 have completed backend/controlled-test capability and audited UI workspaces, but remain 🟡 until the user-facing file upload controls are connected to secure Supabase Storage and the corresponding ingestion/extraction/evidence records. The main Noventra UI remains the canonical product shell. The next numbered build phase is Phase 8, while the Phase 3–5 integration gaps remain visible and must be closed before production readiness.
+Phases 1–7 are complete. Phases 3–5 now share one authenticated, owner-bound private-file intake layer: the canonical Noventra UI uploads to private Supabase Storage, registers a secure upload job, and calls the published n8n intake workflow for regulatory ingestion, internal gap assessment or remediation evidence. The three database handoffs were verified as completed with owner binding and three audit events each. The main Noventra UI remains the canonical product shell. The next numbered build phase is Phase 8.
 
 ## UI completion gate
 A phase is marked ✅ only when its backend/workflow capability, Noventra UI integration, end-to-end user flow and audit check are complete. Standalone phase pages are development workspaces only and must render inside the canonical Noventra shell before completion.
@@ -149,4 +152,6 @@ A phase is marked ✅ only when its backend/workflow capability, Noventra UI int
 - **Noventra v0.4.3** — restored Home as the operational Compliance Dashboard with regulatory, gap, remediation, overdue, evidence-review, escalation and CET-readiness widgets; Build Audit remains separate.
 - **Pre-Phase 7 rollback snapshot** — branch `noventra-pre-phase7-2026-11-29` preserves v0.4.3 before CET integration.
 - **Noventra v0.5.0** — added the native Regulatory CET workspace, CET dashboard signals, reports and build-audit status within the existing iOS-style liquid-glass system. No visual-direction reset or traditional enterprise-UI drift.
+- **Pre-Phase 3–5 integration rollback snapshot** — branch `noventra-pre-phase345-integration-2026-11-29` preserves v0.5.0 before the shared secure-upload integration.
+- **Noventra v0.6.0** — connected the existing regulatory, internal-document and evidence upload controls to private Supabase Storage, authenticated job registration and the published Phase 3–5 n8n router while preserving the iOS-style liquid-glass UI.
 - Future UI changes must preserve this visual direction unless explicitly approved otherwise.
