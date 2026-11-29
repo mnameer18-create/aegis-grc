@@ -43,6 +43,8 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Controlled AI extraction test stored S/G clauses with page, section, confidence and review status
 - [x] Protected extracted-text clause ingestion workflow tested and published
 - [x] Requirements Library frontend
+- [x] User-facing BNM document upload UI added
+- [ ] Connect upload UI to secure Supabase Storage + ingestion workflow
 - [x] Requirements Library server-side search/filter API prepared
 - [x] Search by document / clause / requirement
 - [x] Filters for S/G, applicability and review status
@@ -50,6 +52,8 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 
 ## Phase 4 — AI Gap Assessment Engine ✅
 - [x] Upload/select internal Policy, SOP/OSOPM and Process documents
+- [x] User-facing internal document upload UI added
+- [ ] Connect internal document upload UI to secure storage/extraction workflow
 - [x] Clause-by-clause regulatory comparison
 - [x] AI proposed outcome: Compliant / Partially Compliant / Non-Compliant / Not Applicable
 - [x] Source evidence and rationale
@@ -61,6 +65,8 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Convert gaps to actions
 - [x] Assign Business Unit, owner, severity and due date
 - [x] Evidence upload/submission
+- [x] User-facing remediation evidence upload UI added
+- [ ] Connect evidence upload UI to secure storage and action/evidence records
 - [x] Compliance evidence review
 - [x] Date extension approval
 - [x] Verified closure
