@@ -1,0 +1,613 @@
+{
+  "name": "Noventra | Remediation & Evidence Management v1",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-remediation-action-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "create-webhook",
+      "name": "Protected Create Action Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        -500
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/create_remediation_action_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_payload:$json.body||$json}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "create-rpc",
+      "name": "Create Action — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        -500
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "create-return",
+      "name": "Return Create Action",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        -500
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-remediation-evidence-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "submit-webhook",
+      "name": "Protected Submit Evidence Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/submit_remediation_evidence_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_payload:$json.body||$json}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "submit-rpc",
+      "name": "Submit Evidence — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "submit-return",
+      "name": "Return Submit Evidence",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-remediation-evidence-review-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "reviewEvidence-webhook",
+      "name": "Protected Review Evidence Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/review_remediation_evidence_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_evidence_id:($json.body||$json).evidence_id,p_decision:($json.body||$json).decision,p_comment:($json.body||$json).comment||null,p_reviewer_id:($json.body||$json).reviewer_id||null}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "reviewEvidence-rpc",
+      "name": "Review Evidence — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "reviewEvidence-return",
+      "name": "Return Review Evidence",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-remediation-extension-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "requestExtension-webhook",
+      "name": "Protected Request Extension Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/request_remediation_extension_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_action_id:($json.body||$json).action_id,p_requested_due_date:($json.body||$json).requested_due_date,p_reason:($json.body||$json).reason,p_requested_by:($json.body||$json).requested_by||null}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "requestExtension-rpc",
+      "name": "Request Extension — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "requestExtension-return",
+      "name": "Return Request Extension",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-remediation-extension-review-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "reviewExtension-webhook",
+      "name": "Protected Review Extension Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/review_remediation_extension_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_extension_id:($json.body||$json).extension_id,p_decision:($json.body||$json).decision,p_comment:($json.body||$json).comment||null,p_reviewer_id:($json.body||$json).reviewer_id||null}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "reviewExtension-rpc",
+      "name": "Review Extension — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "reviewExtension-return",
+      "name": "Return Review Extension",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-remediation-closure-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "closure-webhook",
+      "name": "Protected Verify Closure Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/verify_remediation_closure_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_action_id:($json.body||$json).action_id,p_comment:($json.body||$json).comment,p_reviewer_id:($json.body||$json).reviewer_id||null}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "closure-rpc",
+      "name": "Verify Closure — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "closure-return",
+      "name": "Return Verify Closure",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        500
+      ]
+    }
+  ],
+  "pinData": {
+    "Protected Create Action Webhook": [
+      {
+        "json": {
+          "headers": {},
+          "params": {},
+          "query": {},
+          "body": {
+            "finding_id": "REPLACE_WITH_CONFIRMED_FINDING_ID",
+            "action_title": "Strengthen beneficial-owner verification evidence",
+            "action_description": "Formalise source verification evidence and reviewer sign-off.",
+            "owner_business_unit": "Compliance",
+            "severity": "high",
+            "due_date": "2026-12-18",
+            "request_id": "phase5-controlled-test-001",
+            "metadata": {
+              "test_type": "controlled_phase5_lifecycle"
+            }
+          },
+          "webhookUrl": "",
+          "executionMode": "manual"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Protected Create Action Webhook": {
+      "main": [
+        [
+          {
+            "node": "Create Action — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Action — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Create Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protected Submit Evidence Webhook": {
+      "main": [
+        [
+          {
+            "node": "Submit Evidence — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Evidence — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Submit Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protected Review Evidence Webhook": {
+      "main": [
+        [
+          {
+            "node": "Review Evidence — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Evidence — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Review Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protected Request Extension Webhook": {
+      "main": [
+        [
+          {
+            "node": "Request Extension — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Extension — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Request Extension",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protected Review Extension Webhook": {
+      "main": [
+        [
+          {
+            "node": "Review Extension — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Extension — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Review Extension",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protected Verify Closure Webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify Closure — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Closure — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Verify Closure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
