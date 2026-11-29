@@ -136,3 +136,10 @@ Phases 1, 2 and 6 are complete. Phases 3–5 have completed backend/controlled-t
 
 ## UI completion gate
 From this point forward, a phase is marked ✅ only when its backend/workflow capability, Noventra UI integration, end-to-end user flow, and audit check are all complete. Standalone phase pages are development workspaces only and must render inside the canonical Noventra shell before completion.
+
+
+## UI version control
+- **Noventra v0.3** — original Apple-inspired intelligence concept: liquid-glass surfaces, soft gradients, floating bottom dock, Noventra orb, rounded sheets and subtle motion.
+- **Pre-v0.4 rollback snapshot** — branch `noventra-canonical-pre-ios-restore-2026-11-29` preserves the clean canonical structure before visual restoration.
+- **Noventra v0.4** — restored original Apple-inspired design direction on the canonical UI while preserving Phase 3–6 module integration, corrected phase status, upload integration gates, authentication and live AI foundation.
+- Future UI changes must preserve this visual direction unless explicitly approved otherwise.
