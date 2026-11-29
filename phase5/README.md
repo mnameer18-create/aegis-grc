@@ -34,3 +34,12 @@ Completed on 29 November 2026 against confirmed Phase 4 finding `6040ad0a-aaa3-4
 - Closure: verified and closed
 - Audit trail: six ordered lifecycle events
 - n8n workflow: published with six protected endpoints and existing server-side credentials
+
+
+## Canonical evidence upload integration — completed 29 November 2026
+
+- The evidence upload sheet in the main Noventra UI now loads eligible open remediation actions and requires the user to select a target action.
+- Evidence files are stored in the private owner-bound Supabase bucket and registered as secure upload jobs.
+- The shared published intake workflow verifies the user session, claims the job and invokes the protected Phase 5 evidence-submission workflow with the remediation action and signed file URL.
+- The controlled integration test validated the open-action guard and completed the evidence job with owner binding and three audit events: registered, claimed and completed.
+- The implementation remains inside the iOS-style Noventra shell.
