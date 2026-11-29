@@ -57,13 +57,14 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Assessment summary and history
 - [x] Controlled Phase 4 test compared 8 BNM clauses with 4 internal-policy sections, stored 8 findings, and verified reviewer confirmation plus pending-review history
 
-## Phase 5 — Action, Remediation & Evidence Management ⬜
-- [ ] Convert gaps to actions
-- [ ] Assign Business Unit, owner, severity and due date
-- [ ] Evidence upload/submission
-- [ ] Compliance evidence review
-- [ ] Date extension approval
-- [ ] Verified closure
+## Phase 5 — Action, Remediation & Evidence Management ✅
+- [x] Convert gaps to actions
+- [x] Assign Business Unit, owner, severity and due date
+- [x] Evidence upload/submission
+- [x] Compliance evidence review
+- [x] Date extension approval
+- [x] Verified closure
+- [x] Controlled Phase 5 lifecycle created action `94a214f9-eedb-4342-ae0e-8f328e6ac7ce`, approved one evidence item and one due-date extension, verified closure, and preserved six immutable audit events
 
 ## Phase 6 — Reminder, Due Date & Escalation Engine ⬜
 - [ ] Upcoming-due reminders
@@ -123,4 +124,4 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [ ] Performance/scaling review
 
 ## Current build position
-Phase 1 through Phase 4 are complete. Phase 4 now supports new or selected internal Policy, SOP, OSOPM and Process documents; grounded clause-by-clause AI comparison; Compliant / Partially Compliant / Non-Compliant / Not Applicable proposals; source evidence and rationale; mandatory reviewer confirmation; and assessment summary/history. The controlled test stored 8 findings against 8 BNM clauses and verified the reviewer decision trail. Next build stage: Phase 5 — Action, Remediation & Evidence Management.
+Phase 1 through Phase 5 are complete. Phase 5 now converts human-confirmed gaps into owned remediation actions; records Business Unit, owner, severity and due dates; controls evidence submission and Compliance review; routes due-date extensions for approval; blocks closure without approved evidence; and preserves the full lifecycle in the audit trail. The controlled test closed action `94a214f9-eedb-4342-ae0e-8f328e6ac7ce` with one approved evidence item, an approved effective due date of 31 December 2026, and six lifecycle audit events. Next build stage: Phase 6 — Reminder, Due Date & Escalation Engine.
