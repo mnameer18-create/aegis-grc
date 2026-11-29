@@ -143,3 +143,5 @@ From this point forward, a phase is marked ✅ only when its backend/workflow ca
 - **Pre-v0.4 rollback snapshot** — branch `noventra-canonical-pre-ios-restore-2026-11-29` preserves the clean canonical structure before visual restoration.
 - **Noventra v0.4** — restored original Apple-inspired design direction on the canonical UI while preserving Phase 3–6 module integration, corrected phase status, upload integration gates, authentication and live AI foundation.
 - Future UI changes must preserve this visual direction unless explicitly approved otherwise.
+
+- **Noventra v0.4.1** — user-facing brand capitalization standardized to “Noventra” across the canonical UI; technical identifiers remain unchanged for compatibility.
