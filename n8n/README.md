@@ -1,0 +1,19 @@
+# n8n workflows
+
+Exports of the Noventra workflows running on the Hostinger n8n instance. Credentials are referenced by name only; secret values live in n8n and never in this repository.
+
+| File | Live workflow | Trigger / caller | Status |
+|---|---|---|---|
+| `Noventra_Automatic_BNM_PDF_Ingestion_v1.json` | Noventra \| Automatic BNM PDF Ingestion v1.0 \| Phase 3 | Header-auth webhook | Published |
+| `Noventra_Secure_Upload_Intake_v1.json` | Noventra \| Secure Upload Intake v1 \| Phases 3–5 | App (JWT verified in workflow) | Published |
+| `Noventra_AI_Gap_Assessment_Engine_v1.json` | Noventra \| AI Gap Assessment Engine v1.0 \| Phase 4 | Header-auth webhooks | Published |
+| `Noventra_Remediation_Evidence_Management_v1.json` | Noventra \| Remediation & Evidence Management v1 | Header-auth webhooks | Published |
+| `Noventra_Reminder_Escalation_Engine_v1.json` | Noventra \| Reminder Due Date & Escalation Engine v1 | Daily schedule + header-auth webhook | Published |
+| `Noventra_Regulatory_CET_Engine_v1.json` | Noventra \| Regulatory CET Engine v1 | Header-auth webhooks | Published |
+| `Noventra_Platform_Intelligence_v1.json` | Noventra \| Platform Intelligence v1.0 \| Phase 10 | App (JWT verified in workflow) | Published |
+| `AEGIS_RAG_Ingestion_v01.json` | AEGIS \| RAG Document Ingestion v0.1 \| Protected Test | Header-auth webhook | Not published (legacy) |
+| `AEGIS_RAG_Query_v01.json` | — | — | Not present on the instance (legacy) |
+
+Not exported yet (live only): `AEGIS | Compliance AI Assistant v0.1 | Protected Test` (legacy Phase 2 path, called by the `aegis-ai` Edge Function) and `AEGIS | Temporary protected webhook probe` (leftover test). See `docs/ASSURANCE.md`.
+
+**Rule:** whenever a workflow changes in n8n, re-export it here in the same commit as any related SQL change.
