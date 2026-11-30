@@ -38,3 +38,13 @@ Phase 9 turns the existing Compliance Dashboard into a user-owned operating work
 ## Completion gate
 
 Phase 9 is complete only after the migration, canonical UI save/reload flow and audit event are verified in the connected environment.
+
+## Controlled verification — 30 November 2026
+
+- Migration `012_customizable_dashboard.sql` applied successfully.
+- Saved layout: `Phase 9 Acceptance`.
+- Widget count: 8.
+- Saved filters: 12-month period and all Business Units.
+- Saved layout reloaded through `get_phase9_dashboard_v1`.
+- Layout version: 1.
+- Immutable `dashboard_layout_saved` audit events: 1.

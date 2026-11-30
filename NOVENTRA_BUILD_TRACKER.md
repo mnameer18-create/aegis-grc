@@ -105,14 +105,15 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Authenticated save/publish APIs with immutable audit events
 - [x] Controlled lifecycle published a 3-field remediation form and linked 2-step approval workflow with 1 high-risk route and 4 audit events
 
-## Phase 9 — Customizable Dashboard 🟡
+## Phase 9 — Customizable Dashboard ✅
 - [x] Widget framework
 - [x] User-specific add/remove/reorder/resize
 - [x] Gap, action, pending, overdue, evidence, CET and trend widgets
 - [x] User filters and saved layouts
 - [x] Native dashboard workspace integrated into the canonical iOS-style Noventra shell
 - [x] Authenticated layout save/load APIs with immutable audit events prepared
-- [ ] Apply the Phase 9 migration and verify the connected save/reload/audit lifecycle
+- [x] Apply the Phase 9 migration and verify the connected save/reload/audit lifecycle
+- [x] Controlled acceptance saved and reloaded an 8-widget user layout with period filters and preserved one immutable audit event
 
 ## Phase 10 — Noventra Intelligence ⬜
 - [ ] Platform-wide grounded AI
@@ -144,7 +145,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [ ] Performance/scaling review
 
 ## Current build position
-Phases 1–8 are complete. Phase 9 implementation is integrated in the canonical shell and adds a reusable widget catalogue, live cross-module metrics, add/remove/reorder/resize controls, Business Unit and period filters, and user-owned named layouts. Connected Supabase migration and controlled save/reload/audit verification remain before Phase 9 can be marked complete.
+Phases 1–9 are complete. Phase 9 adds a reusable widget catalogue, live cross-module metrics, add/remove/reorder/resize controls, Business Unit and period filters, and user-owned named layouts inside the canonical shell. The controlled acceptance saved and reloaded an eight-widget layout and verified its immutable audit event. The next numbered build phase is Phase 10.
 
 ## UI completion gate
 A phase is marked ✅ only when its backend/workflow capability, Noventra UI integration, end-to-end user flow and audit check are complete. Standalone phase pages are development workspaces only and must render inside the canonical Noventra shell before completion.
@@ -163,5 +164,5 @@ A phase is marked ✅ only when its backend/workflow capability, Noventra UI int
 - **Pre-Phase 8 rollback snapshot** — branch `noventra-pre-phase8-2026-11-30` preserves v0.6.0 before the configurable builder integration.
 - **Noventra v0.7.0** — added the native Workflow & Form Builder with immutable versions, ordered approval steps, conditional risk routing and authenticated publication while preserving the iOS-style liquid-glass UI.
 - **Pre-Phase 9 rollback snapshot** — branch `noventra-pre-phase9-2026-11-30` preserves v0.7.0 before the customizable dashboard integration.
-- **Noventra v0.8.0 (Phase 9 candidate)** — adds user-specific dashboard widgets, saved layouts, filters, drag/reorder and resize controls within the existing iOS-style liquid-glass experience. Connected acceptance verification is pending.
+- **Noventra v0.8.0** — adds user-specific dashboard widgets, saved layouts, filters, drag/reorder and resize controls within the existing iOS-style liquid-glass experience, verified through the connected save/reload/audit lifecycle.
 - Future UI changes must preserve this visual direction unless explicitly approved otherwise.
