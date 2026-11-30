@@ -1,6 +1,6 @@
 # Noventra Phase 8 — Configurable Workflow & Form Builder
 
-**Status:** Implementation complete; database deployment and controlled acceptance pending.
+**Status:** Complete and verified.
 
 ## Delivered
 
@@ -56,3 +56,17 @@ Direct table access remains restricted. Authenticated users use security-definer
 ## Completion gate
 
 Phase 8 is complete only after the database migration, canonical UI flow and controlled audit verification are all confirmed.
+
+
+## Controlled verification — 30 November 2026
+
+A controlled high-risk remediation form and approval workflow were created through the authenticated Phase 8 APIs and published successfully.
+
+- Form template: published, version 1
+- Form schema: 3 fields covering text, risk selection and file evidence
+- Workflow template: published, version 1
+- Approval routing: 2 ordered steps
+- Conditional routing: 1 high-risk rule to Head of Compliance approval
+- Form-to-workflow link: verified
+- Audit trail: 4 immutable events covering form save, form publish, workflow save and workflow publish
+- Canonical Noventra Builder workspace: integrated in v0.7.0
