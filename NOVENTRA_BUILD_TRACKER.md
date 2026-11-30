@@ -95,12 +95,15 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Controlled Phase 7 lifecycle mapped 4 requirements to 4 controls, tested and independently reviewed 4 items, approved 3 evidence records, calculated a 50% ineffective rating and automatically created 1 high-severity remediation action
 - [x] Verified latest database summary as approved with 1 Effective, 1 Partially Effective, 1 Ineffective and 1 Not Applicable result; verified 14 recent CET audit events across the two controlled executions
 
-## Phase 8 — Configurable Workflow & Form Builder ⬜
-- [ ] Workflow builder
-- [ ] Approval routing
-- [ ] Conditional/risk-based routing
-- [ ] Form builder
-- [ ] Reusable/versioned templates
+## Phase 8 — Configurable Workflow & Form Builder ✅
+- [x] Workflow builder
+- [x] Approval routing
+- [x] Conditional/risk-based routing
+- [x] Form builder
+- [x] Reusable/versioned templates
+- [x] Native Builder workspace integrated into the canonical iOS-style Noventra shell
+- [x] Authenticated save/publish APIs with immutable audit events
+- [x] Controlled lifecycle published a 3-field remediation form and linked 2-step approval workflow with 1 high-risk route and 4 audit events
 
 ## Phase 9 — Customizable Dashboard ⬜
 - [ ] Widget framework
@@ -138,7 +141,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [ ] Performance/scaling review
 
 ## Current build position
-Phases 1–7 are complete. Phases 3–5 now share one authenticated, owner-bound private-file intake layer: the canonical Noventra UI uploads to private Supabase Storage, registers a secure upload job, and calls the published n8n intake workflow for regulatory ingestion, internal gap assessment or remediation evidence. The three database handoffs were verified as completed with owner binding and three audit events each. The main Noventra UI remains the canonical product shell. The next numbered build phase is Phase 8.
+Phases 1–8 are complete. Phase 8 adds authenticated, versioned workflow and form templates, ordered approval routing, conditional risk rules and form-to-workflow linking inside the canonical Noventra shell. The controlled acceptance published a 3-field remediation form and linked 2-step approval workflow with one high-risk route and four immutable audit events. The next numbered build phase is Phase 9.
 
 ## UI completion gate
 A phase is marked ✅ only when its backend/workflow capability, Noventra UI integration, end-to-end user flow and audit check are complete. Standalone phase pages are development workspaces only and must render inside the canonical Noventra shell before completion.
@@ -154,4 +157,6 @@ A phase is marked ✅ only when its backend/workflow capability, Noventra UI int
 - **Noventra v0.5.0** — added the native Regulatory CET workspace, CET dashboard signals, reports and build-audit status within the existing iOS-style liquid-glass system. No visual-direction reset or traditional enterprise-UI drift.
 - **Pre-Phase 3–5 integration rollback snapshot** — branch `noventra-pre-phase345-integration-2026-11-29` preserves v0.5.0 before the shared secure-upload integration.
 - **Noventra v0.6.0** — connected the existing regulatory, internal-document and evidence upload controls to private Supabase Storage, authenticated job registration and the published Phase 3–5 n8n router while preserving the iOS-style liquid-glass UI.
+- **Pre-Phase 8 rollback snapshot** — branch `noventra-pre-phase8-2026-11-30` preserves v0.6.0 before the configurable builder integration.
+- **Noventra v0.7.0** — added the native Workflow & Form Builder with immutable versions, ordered approval steps, conditional risk routing and authenticated publication while preserving the iOS-style liquid-glass UI.
 - Future UI changes must preserve this visual direction unless explicitly approved otherwise.
