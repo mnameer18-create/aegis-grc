@@ -1,0 +1,606 @@
+{
+  "name": "Noventra | Regulatory CET Engine v1",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-cet-control-map-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "map-webhook",
+      "name": "Protected Map Regulatory Control Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        -500
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/map_regulatory_control_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_payload:$json.body||$json}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "map-rpc",
+      "name": "Map Regulatory Control — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        -500
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "map-return",
+      "name": "Return Map Regulatory Control",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        -500
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-cet-assessment-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "create-webhook",
+      "name": "Protected Create CET Assessment Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/create_cet_assessment_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_payload:$json.body||$json}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "create-rpc",
+      "name": "Create CET Assessment — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "create-return",
+      "name": "Return Create CET Assessment",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-cet-result-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "result-webhook",
+      "name": "Protected Record CET Result Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/record_cet_test_result_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_payload:$json.body||$json}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "result-rpc",
+      "name": "Record CET Result — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "result-return",
+      "name": "Return Record CET Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-cet-review-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "review-webhook",
+      "name": "Protected Review CET Item Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/review_cet_item_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_cet_item_id:($json.body||$json).cet_item_id,p_decision:($json.body||$json).decision,p_comment:($json.body||$json).comment||null,p_reviewer_id:($json.body||$json).reviewer_id||null}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "review-rpc",
+      "name": "Review CET Item — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "review-return",
+      "name": "Return Review CET Item",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-cet-complete-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "complete-webhook",
+      "name": "Protected Complete CET Assessment Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/complete_cet_assessment_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_assessment_id:($json.body||$json).assessment_id,p_approver_id:($json.body||$json).approver_id||null,p_comment:($json.body||$json).comment||null}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "complete-rpc",
+      "name": "Complete CET Assessment — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "complete-return",
+      "name": "Return Complete CET Assessment",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-cet-controlled-test-v1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "controlled-webhook",
+      "name": "Protected Run Phase 7 Controlled Test Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/run_phase7_controlled_test_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_as_of:($json.body||$json).as_of}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "controlled-rpc",
+      "name": "Run Phase 7 Controlled Test — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "controlled-return",
+      "name": "Return Run Phase 7 Controlled Test",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        270,
+        500
+      ]
+    }
+  ],
+  "pinData": {
+    "Protected Run Phase 7 Controlled Test Webhook": [
+      {
+        "json": {
+          "headers": {},
+          "params": {},
+          "query": {},
+          "body": {
+            "as_of": "2026-11-29",
+            "test_type": "phase7-controlled-lifecycle"
+          },
+          "webhookUrl": "",
+          "executionMode": "manual"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Protected Map Regulatory Control Webhook": {
+      "main": [
+        [
+          {
+            "node": "Map Regulatory Control — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Regulatory Control — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Map Regulatory Control",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protected Create CET Assessment Webhook": {
+      "main": [
+        [
+          {
+            "node": "Create CET Assessment — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create CET Assessment — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Create CET Assessment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protected Record CET Result Webhook": {
+      "main": [
+        [
+          {
+            "node": "Record CET Result — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record CET Result — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Record CET Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protected Review CET Item Webhook": {
+      "main": [
+        [
+          {
+            "node": "Review CET Item — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review CET Item — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Review CET Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protected Complete CET Assessment Webhook": {
+      "main": [
+        [
+          {
+            "node": "Complete CET Assessment — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complete CET Assessment — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Complete CET Assessment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protected Run Phase 7 Controlled Test Webhook": {
+      "main": [
+        [
+          {
+            "node": "Run Phase 7 Controlled Test — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Phase 7 Controlled Test — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Run Phase 7 Controlled Test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "timezone": "Asia/Kuala_Lumpur"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

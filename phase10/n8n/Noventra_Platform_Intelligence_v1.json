@@ -1,0 +1,261 @@
+{
+  "name": "Noventra | Platform Intelligence v1.0 | Phase 10",
+  "nodes": [
+    {
+      "parameters": {"httpMethod":"POST","path":"noventra-intelligence-v1","responseMode":"responseNode","options":{}},
+      "id": "ai-webhook",
+      "name": "Noventra Intelligence Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1340,0]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const src=$input.first().json;\nconst body=src.body&&typeof src.body==='object'&&!Array.isArray(src.body)?src.body:{};\nconst headers=src.headers||{};\nconst question=typeof body.question==='string'?body.question.trim():'';\nconst moduleScope=typeof body.module_scope==='string'?body.module_scope.trim():'all';\nconst allowed=new Set(['all','regulatory','gap_assessment','remediation','evidence','cet','workflow','dashboard']);\nconst authorization=String(headers.authorization||headers.Authorization||'');\nconst requestId='noventra-ai-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);\nconst valid=question.length>0&&question.length<=4000&&allowed.has(moduleScope)&&authorization.startsWith('Bearer ');\nreturn [{json:{valid,question,module_scope:moduleScope,entity_type:body.entity_type||null,entity_id:body.entity_id||null,authorization,request_id:requestId,response:valid?null:{error:'A signed-in user, a valid module scope and a question of at most 4000 characters are required.',request_id:requestId}}}];"
+      },
+      "id": "ai-validate",
+      "name": "Validate Intelligence Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1120,0]
+    },
+    {
+      "parameters": {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"combinator":"and","conditions":[{"id":"ai-valid-condition","leftValue":"={{ $json.valid }}","rightValue":true,"operator":{"type":"boolean","operation":"true","singleValue":true}}]}},
+      "id": "ai-if-valid",
+      "name": "Valid Intelligence Request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-900,0]
+    },
+    {
+      "parameters": {"respondWith":"json","responseBody":"={{ JSON.stringify($json.response) }}","options":{"responseCode":400,"responseHeaders":{"entries":[{"name":"Cache-Control","value":"no-store"}]}}},
+      "id": "ai-bad-request",
+      "name": "Return Bad Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-680,220]
+    },
+    {
+      "parameters": {
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {"parameters":[{"name":"apikey","value":"sb_publishable_idd-JynLjOlmeEY4_lXQGQ_mTDg-8R1"},{"name":"Authorization","value":"={{ $('Validate Intelligence Request').first().json.authorization }}"}]},
+        "options": {"timeout":30000}
+      },
+      "id": "ai-user",
+      "name": "Verify Supabase User",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-680,-80],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const user=$input.first().json;\nconst req=$('Validate Intelligence Request').first().json;\nconst authorised=typeof user?.id==='string'&&user.id.length>20;\nreturn [{json:{...req,authorised,user_id:authorised?user.id:null,user_email:authorised?user.email:null,response:authorised?null:{error:'Your Noventra session is invalid or has expired.',request_id:req.request_id}}}];"
+      },
+      "id": "ai-check-user",
+      "name": "Check Authenticated User",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-460,-80]
+    },
+    {
+      "parameters": {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"combinator":"and","conditions":[{"id":"ai-user-condition","leftValue":"={{ $json.authorised }}","rightValue":true,"operator":{"type":"boolean","operation":"true","singleValue":true}}]}},
+      "id": "ai-if-user",
+      "name": "Authenticated User?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-240,-80]
+    },
+    {
+      "parameters": {"respondWith":"json","responseBody":"={{ JSON.stringify($json.response) }}","options":{"responseCode":401,"responseHeaders":{"entries":[{"name":"Cache-Control","value":"no-store"}]}}},
+      "id": "ai-unauthorised",
+      "name": "Return Unauthorised",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [-20,160]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/get_phase10_intelligence_context_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {"parameters":[{"name":"Content-Type","value":"application/json"}]},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { p_payload: { module_scope: $json.module_scope, entity_type: $json.entity_type, entity_id: $json.entity_id, question: $json.question, requester_user_id: $json.user_id } } }}",
+        "options": {"timeout":30000}
+      },
+      "id": "ai-context",
+      "name": "Load Platform Context",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-20,-180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {"parameters":[{"name":"Content-Type","value":"application/json"}]},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'text-embedding-3-small',input:$('Validate Intelligence Request').first().json.question}) }}",
+        "options": {"timeout":60000}
+      },
+      "id": "ai-embed",
+      "name": "Embed Intelligence Question",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220,-180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/match_regulatory_chunks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {"parameters":[{"name":"Content-Type","value":"application/json"}]},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({query_embedding:$json.data[0].embedding,match_count:8,min_similarity:0.0,filter_document_ids:null}) }}",
+        "options": {"timeout":30000}
+      },
+      "id": "ai-search",
+      "name": "Retrieve Exact Regulatory Evidence",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "position": [460,-180]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows=$input.first().json;\nconst req=$('Check Authenticated User').first().json;\nconst context=$('Load Platform Context').first().json||{};\nconst semanticSources=(Array.isArray(rows)?rows:[]).filter(s=>s&&s.chunk_id&&s.content&&s.source_org==='Bank Negara Malaysia').map((s,i)=>({citation_id:'S'+(i+1),source_kind:'regulatory_chunk',chunk_id:s.chunk_id,clause_id:null,document_id:s.document_id,document_title:s.document_title,source_org:s.source_org,source_url:s.source_url,version_label:s.version_label,effective_date:s.effective_date,page_number:s.page_number,section_title:s.section_title,similarity:Number(s.similarity||0),content_excerpt:String(s.content||'').slice(0,1200)}));\nconst structuredSources=(Array.isArray(context.regulatory)?context.regulatory:[]).filter(s=>s&&s.clause_id&&s.requirement_text&&s.source_org==='Bank Negara Malaysia').slice(0,12).map((s,i)=>({citation_id:'S'+(semanticSources.length+i+1),source_kind:'regulatory_clause',chunk_id:null,clause_id:s.clause_id,document_id:s.document_id||null,document_title:s.document_title,document_code:s.document_code,source_org:s.source_org,source_url:s.source_url,version_label:s.version_label,effective_date:null,page_number:s.page_start,section_title:s.section_title||s.clause_title||('Clause '+s.clause_number),similarity:null,content_excerpt:('Clause '+s.clause_number+': '+String(s.requirement_text||'')+(s.guidance_text?' Guidance: '+s.guidance_text:'')).slice(0,1200)}));\nconst sources=[...semanticSources,...structuredSources];\nconst operationalKeys=['gap_assessments','gap_findings','remediation','evidence','cet','workflows'];\nconst hasOperational=operationalKeys.some(k=>Array.isArray(context[k])&&context[k].length)||Object.keys(context.dashboard||{}).length;\nif(context?.policy?.mode==='disabled'){return [{json:{call_llm:false,response:{answer:'Noventra Intelligence is disabled for this organisation.',mode:'disabled',sources:[],suggestions:[],regulatory_sources_verified:false,no_evidence:true,human_review_required:true,request_id:req.request_id},record_payload:{requester_user_id:req.user_id,question:req.question,module_scope:req.module_scope,entity_type:req.entity_type,entity_id:req.entity_id,answer:'Noventra Intelligence is disabled for this organisation.',model:null,regulatory_sources_verified:false,no_evidence:true,confidence:0,citations:[],suggestions:[],metadata:{request_id:req.request_id,policy_mode:'disabled'}}}}];}\nif(!sources.length&&!hasOperational){const answer='I could not find sufficiently relevant evidence in the approved Noventra regulatory library or connected module records. No compliance conclusion should be made from this response. Add or select authoritative evidence and try again.';return [{json:{call_llm:false,response:{answer,mode:'no_evidence',sources:[],suggestions:[],regulatory_sources_verified:false,no_evidence:true,human_review_required:true,request_id:req.request_id},record_payload:{requester_user_id:req.user_id,question:req.question,module_scope:req.module_scope,entity_type:req.entity_type,entity_id:req.entity_id,answer,model:null,regulatory_sources_verified:false,no_evidence:true,confidence:0,citations:[],suggestions:[],metadata:{request_id:req.request_id}}}}];}\nconst sourceText=sources.map(s=>`[${s.citation_id}] ${s.document_title}${s.version_label?' | Version '+s.version_label:''}${s.page_number?' | Page '+s.page_number:''}${s.section_title?' | '+s.section_title:''}\\n${s.content_excerpt}`).join('\\n\\n---\\n\\n');\nconst compactContext=JSON.stringify({regulatory:sources.length?context.regulatory:[],gap_assessments:context.gap_assessments,gap_findings:context.gap_findings,remediation:context.remediation,evidence:context.evidence,cet:context.cet,workflows:context.workflows,dashboard:context.dashboard});\nconst system='You are Noventra Intelligence, a governed Compliance copilot across all platform modules. Use only the supplied regulatory evidence and operational records. Every regulatory statement must cite one or more IDs exactly like [S1]; use separate brackets such as [S1] [S5], never a grouped bracket such as [S1, S5]. Never invent a regulation, obligation, deadline, source, record or citation. Operational record statements must identify the relevant record ID when available. If regulatory evidence is absent, you may summarise operational records but must say that no verified regulatory evidence was retrieved and must not make a regulatory conclusion. Draft useful actions wherever possible, but never approve, certify, close, submit, alter or represent a controlled record as changed. Return strict JSON with keys answer, confidence, and suggestions. suggestions must be an array of objects with module_key, suggestion, rationale, risk_level, target_entity_type, target_entity_id. End the answer with a Human review section.';\nconst payload={model:'gpt-4.1-mini',temperature:0.1,max_tokens:1400,response_format:{type:'json_object'},messages:[{role:'system',content:system},{role:'user',content:`Question: ${req.question}\\nModule scope: ${req.module_scope}\\n\\nVerified regulatory evidence:\\n${sourceText||'NONE RETRIEVED'}\\n\\nConnected operational records:\\n${compactContext}`}]};\nreturn [{json:{call_llm:true,request:req,context,sources,payload}}];"
+      },
+      "id": "ai-prompt",
+      "name": "Build Governed Platform Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700,-180]
+    },
+    {
+      "parameters": {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"combinator":"and","conditions":[{"id":"ai-call-condition","leftValue":"={{ $json.call_llm }}","rightValue":true,"operator":{"type":"boolean","operation":"true","singleValue":true}}]}},
+      "id": "ai-if-llm",
+      "name": "Call Intelligence Model?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [940,-180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {"parameters":[{"name":"Content-Type","value":"application/json"}]},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {"timeout":90000}
+      },
+      "id": "ai-model",
+      "name": "Generate Platform Intelligence",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180,-300],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const api=$input.first().json;\nconst built=$('Build Governed Platform Prompt').first().json;\nconst req=built.request;\nlet parsed={};try{parsed=JSON.parse(api?.choices?.[0]?.message?.content||'{}')}catch{}\nlet answer=typeof parsed.answer==='string'?parsed.answer.trim():'';\nconst known=new Map(built.sources.map(s=>[s.citation_id,s]));\nconst rawSuggestions=Array.isArray(parsed.suggestions)?parsed.suggestions.slice(0,8):[];\nconst citationText=[answer,...rawSuggestions.flatMap(s=>[s?.suggestion,s?.rationale])].filter(Boolean).join('\\n');\nconst groupPattern=/^\\[(?:S[1-9][0-9]*)(?:\\s*,\\s*S[1-9][0-9]*)*\\]$/;\nconst candidateGroups=citationText.match(/\\[[^\\]]*S[1-9][0-9]*[^\\]]*\\]/g)||[];\nconst malformed=candidateGroups.filter(x=>!groupPattern.test(x));\nconst extractIds=text=>(text.match(/\\[(?:S[1-9][0-9]*)(?:\\s*,\\s*S[1-9][0-9]*)*\\]/g)||[]).flatMap(g=>g.slice(1,-1).split(',').map(x=>x.trim()));\nconst answerMentioned=[...new Set(extractIds(answer))];\nconst mentioned=[...new Set(extractIds(citationText))];\nconst unknown=mentioned.filter(x=>!known.has(x));\nlet citations=mentioned.map(x=>known.get(x)).filter(Boolean);\nlet noEvidence=built.sources.length===0;\nlet validationFailed=!answer||malformed.length||unknown.length||(built.sources.length&&answerMentioned.length===0);\nif(validationFailed){answer='I could not produce a response that passed Noventra citation validation. No compliance conclusion should be made. Review the authoritative sources or refine the question.';citations=[];noEvidence=true;}else if(noEvidence&&!/no verified regulatory evidence/i.test(answer)){answer='No verified regulatory evidence was retrieved. This response only summarises connected operational records and does not make a regulatory conclusion.\\n\\n'+answer;}\nconst suggestions=validationFailed?[]:rawSuggestions.map(s=>({module_key:String(s.module_key||req.module_scope),suggestion:String(s.suggestion||'').slice(0,1200),rationale:String(s.rationale||'').slice(0,1200),risk_level:['low','medium','high','critical'].includes(String(s.risk_level||''))?String(s.risk_level):'medium',target_entity_type:s.target_entity_type||null,target_entity_id:s.target_entity_id||null})).filter(s=>s.suggestion);\nconst rawConfidence=parsed.confidence;\nconst confidenceMap={high:0.85,medium:0.6,low:0.35};\nconst confidence=typeof rawConfidence==='string'&&confidenceMap[rawConfidence.toLowerCase()]!==undefined?confidenceMap[rawConfidence.toLowerCase()]:Math.max(0,Math.min(1,Number.isFinite(Number(rawConfidence))?Number(rawConfidence):0));\nconst verified=citations.length>0&&!noEvidence;\nconst publicSources=citations.map(({content_excerpt,...s})=>s);\nconst response={answer,mode:noEvidence?'operational_only':'platform_grounded',sources:publicSources,suggestions,regulatory_sources_verified:verified,no_evidence:noEvidence,human_review_required:true,status:'draft',request_id:req.request_id,model:api.model||'provider_model'};\nconst record_payload={requester_user_id:req.user_id,question:req.question,module_scope:req.module_scope,entity_type:req.entity_type,entity_id:req.entity_id,answer,model:api.model||'provider_model',regulatory_sources_verified:verified,no_evidence:noEvidence,confidence,citations,suggestions,metadata:{request_id:req.request_id,operational_context:true,citation_validation:noEvidence?'no_verified_regulatory_evidence':'passed',autonomous_changes:false}};\nreturn [{json:{response,record_payload}}];"
+      },
+      "id": "ai-format",
+      "name": "Validate Citations and Suggestions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1420,-300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const built=$input.first().json;return [{json:{response:built.response,record_payload:built.record_payload}}];"
+      },
+      "id": "ai-no-evidence",
+      "name": "Prepare No Evidence Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1180,20]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/record_phase10_intelligence_response_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {"parameters":[{"name":"Content-Type","value":"application/json"}]},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_payload:$json.record_payload}) }}",
+        "options": {"timeout":30000}
+      },
+      "id": "ai-record",
+      "name": "Record Governed Intelligence",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1660,-140]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const record=$input.first().json;let prepared;try{prepared=$('Validate Citations and Suggestions').first().json}catch{prepared=$('Prepare No Evidence Response').first().json}return [{json:{http_status:200,response:{...prepared.response,query_id:record.query_id,status:record.status||'draft',human_review_required:true}}}];"
+      },
+      "id": "ai-finalise",
+      "name": "Finalise Intelligence Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1900,-140]
+    },
+    {
+      "parameters": {"respondWith":"json","responseBody":"={{ JSON.stringify($json.response) }}","options":{"responseCode":"={{ $json.http_status }}","responseHeaders":{"entries":[{"name":"Cache-Control","value":"no-store"},{"name":"X-Content-Type-Options","value":"nosniff"}]}}},
+      "id": "ai-return",
+      "name": "Return Intelligence Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2140,-140]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Noventra Intelligence Webhook":{"main":[[{"node":"Validate Intelligence Request","type":"main","index":0}]]},
+    "Validate Intelligence Request":{"main":[[{"node":"Valid Intelligence Request?","type":"main","index":0}]]},
+    "Valid Intelligence Request?":{"main":[[{"node":"Verify Supabase User","type":"main","index":0}],[{"node":"Return Bad Request","type":"main","index":0}]]},
+    "Verify Supabase User":{"main":[[{"node":"Check Authenticated User","type":"main","index":0}]]},
+    "Check Authenticated User":{"main":[[{"node":"Authenticated User?","type":"main","index":0}]]},
+    "Authenticated User?":{"main":[[{"node":"Load Platform Context","type":"main","index":0}],[{"node":"Return Unauthorised","type":"main","index":0}]]},
+    "Load Platform Context":{"main":[[{"node":"Embed Intelligence Question","type":"main","index":0}]]},
+    "Embed Intelligence Question":{"main":[[{"node":"Retrieve Exact Regulatory Evidence","type":"main","index":0}]]},
+    "Retrieve Exact Regulatory Evidence":{"main":[[{"node":"Build Governed Platform Prompt","type":"main","index":0}]]},
+    "Build Governed Platform Prompt":{"main":[[{"node":"Call Intelligence Model?","type":"main","index":0}]]},
+    "Call Intelligence Model?":{"main":[[{"node":"Generate Platform Intelligence","type":"main","index":0}],[{"node":"Prepare No Evidence Response","type":"main","index":0}]]},
+    "Generate Platform Intelligence":{"main":[[{"node":"Validate Citations and Suggestions","type":"main","index":0}]]},
+    "Validate Citations and Suggestions":{"main":[[{"node":"Record Governed Intelligence","type":"main","index":0}]]},
+    "Prepare No Evidence Response":{"main":[[{"node":"Record Governed Intelligence","type":"main","index":0}]]},
+    "Record Governed Intelligence":{"main":[[{"node":"Finalise Intelligence Response","type":"main","index":0}]]},
+    "Finalise Intelligence Response":{"main":[[{"node":"Return Intelligence Response","type":"main","index":0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder":"v1","saveDataErrorExecution":"all","saveDataSuccessExecution":"all","saveManualExecutions":true},
+  "meta": {"templateCredsSetupCompleted":false},
+  "tags": []
+}

@@ -1,38 +1,48 @@
-# Aegis Intelligence v0.3 — Apple-inspired Compliance Demo
+# Noventra Compliance v0.9.0
 
-A self-contained, responsive, interactive **experience prototype** for Aegis Compliance Intelligence.
+AI-first compliance management in an iOS-style liquid-glass product shell.
 
-## Quick start
+## Current build position
 
-Open `index.html` in any modern desktop or mobile browser. No installation, external service, API key, or backend is needed.
+Phases 1–10 are complete on branch `noventra-phase1-foundation`. Phase 10 is published and connected acceptance is verified. The master status and acceptance evidence are maintained in [NOVENTRA_BUILD_TRACKER.md](NOVENTRA_BUILD_TRACKER.md).
 
-## Features
+## Integrated capability
 
-- AI-first daily briefing, softly animated intelligence orb and glass-like floating navigation
-- Ask Aegis with clearly simulated answers
-- Regulatory Intelligence list and focused side-by-side Decision Studio
-- Human review actions: confirm, request clarification, create remediation
-- Gap & Action Management with open/close status
-- Knowledge Library with manual reference registration
-- Management summary and CSV export
-- Decision History; browser-local saved demo state
-- Additional Compliance workspaces previewed as future functionality
-- Mobile responsive and reduced-motion accessibility support
+- Authenticated Supabase application access
+- Regulatory document ingestion and requirements library
+- AI-assisted clause extraction with human review
+- Internal policy/SOP/process gap assessment
+- Remediation actions, evidence review, extensions and verified closure
+- Reminder and escalation engine
+- Regulatory CET and automatic remediation creation
+- Immutable audit events across controlled lifecycle changes
+- Private, owner-bound file storage for regulatory PDFs, internal documents and remediation evidence
+- Published n8n secure-upload router connecting the canonical UI to the Phase 3–5 workflows
+- Configurable, versioned workflow and form builder with conditional approval routing
+- User-specific dashboard widgets, layouts, filters, reordering and resizing
+- Governed platform-wide Intelligence with exact citations and human review
 
-## Critical limitations
+## Architecture
 
-- **No real AI, regulatory extraction, or BNM regulatory citation.** All sample documents are fictional.
-- **No authentication, real file upload, encrypted backend, tenant isolation or secure audit trail.**
-- Browser localStorage is used only for demo convenience; never enter sensitive or client information.
-- Not for production, compliance decisions, or regulatory submissions.
+- Canonical UI: `index.html`
+- Database, RLS, RPC and audit layer: Supabase
+- Protected automation and AI orchestration: n8n
+- AI extraction and grounded assistance: OpenAI through server-side credentials
+- Secure upload bucket: `noventra-compliance-files` (private; 25 MB limit; MIME allowlist)
 
-## GitHub Pages
+Secrets remain server-side and are not stored in the repository or browser source.
 
-1. Create a dedicated public repository for the demo (do not publish production code/secrets).
-2. Upload `index.html` and this `README.md` at repository root.
-3. In Settings → Pages select Deploy from branch → `main` → `/ (root)`.
-4. Share the Pages URL after testing in a private/incognito window.
+## Version control
 
-## Version
+- Current UI: Noventra v0.9.0
+- Development branch: `noventra-phase1-foundation`
+- Pre-integration rollback: `noventra-pre-phase345-integration-2026-11-29`
+- Pre-Phase 8 rollback: `noventra-pre-phase8-2026-11-30`
+- Pre-Phase 9 rollback: `noventra-pre-phase9-2026-11-30`
+- Pre-Phase 10 rollback: `noventra-pre-phase10-2026-11-30`
 
-v0.3 — interactive design exploration. Copyright / brand styling are original Aegis concept work, inspired by the general polish of modern mobile operating systems, not official Apple software.
+The original iOS-style Noventra direction—liquid-glass surfaces, soft gradients, floating dock, rounded sheets and subtle motion—remains the design baseline.
+
+## Next phase
+
+Begin Phase 11 — Reporting, Management Information & Exports.

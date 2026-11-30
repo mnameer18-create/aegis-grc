@@ -1,0 +1,177 @@
+# Noventra Compliance — Master Build Tracker
+
+Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Blocked
+
+## Phase 1 — Foundation & Rebrand ✅
+- [x] Rename user-facing Aegis branding to Noventra
+- [x] Add “Powered by AI” tagline
+- [x] Update frontend title, assistant labels, sign-in and export naming
+- [x] Preserve working Phase 2 and Phase 3 branches/workflows
+- [x] Create dedicated Noventra development branch
+- [x] Confirm Noventra branch is additive and ahead of preserved Phase 3 baseline
+
+## Phase 2 — Core Data Model & Compliance Architecture ✅
+- [x] Regulatory documents and versions
+- [x] Regulatory clauses / requirements
+- [x] S / G classification
+- [x] Applicability and review status
+- [x] Internal documents and sections
+- [x] Gap assessments and clause-level findings
+- [x] Remediation actions
+- [x] Evidence records
+- [x] CET assessment structures
+- [x] Workflow definitions and instances
+- [x] Reminder dispatch records
+- [x] Dashboard preferences
+- [x] Audit events
+- [x] RLS enabled on new business tables
+- [x] Business Unit master and relational references (migration prepared)
+- [x] Configurable workflow approval-step definitions (migration prepared)
+- [x] Reminder / escalation rule definitions (migration prepared)
+- [x] Apply and verify Phase 2 completion migration in Supabase
+
+## Phase 3 — Regulatory Document Ingestion & Requirements Library ✅
+- [x] Controlled clause-ingestion RPC
+- [x] Version/checksum duplicate protection
+- [x] Page/section/source traceability contract
+- [x] S / G / unclassified storage
+- [x] Extraction confidence + human review routing
+- [x] Regulatory Requirements Library backend view
+- [x] Automatic BNM document/PDF ingestion
+- [x] Official BNM PDF controlled test downloaded and parsed 20 pages, stored 8 clauses, preserved pages 3–17 and routed 8 items to human review
+- [x] AI clause extraction from source document
+- [x] Controlled AI extraction test stored S/G clauses with page, section, confidence and review status
+- [x] Protected extracted-text clause ingestion workflow tested and published
+- [x] Requirements Library frontend
+- [x] User-facing BNM document upload UI added
+- [x] Connect upload UI to secure Supabase Storage + ingestion workflow
+- [x] Owner-bound regulatory upload job completed through registered → claimed → completed with three immutable audit events
+- [x] Requirements Library server-side search/filter API prepared
+- [x] Search by document / clause / requirement
+- [x] Filters for S/G, applicability and review status
+- [x] Compliance applicability confirmation UI
+
+## Phase 4 — AI Gap Assessment Engine ✅
+- [x] Upload/select internal Policy, SOP/OSOPM and Process documents
+- [x] User-facing internal document upload UI added
+- [x] Connect internal document upload UI to secure storage/extraction workflow
+- [x] Owner-bound internal-document upload job completed through registered → claimed → completed with three immutable audit events
+- [x] Clause-by-clause regulatory comparison
+- [x] AI proposed outcome: Compliant / Partially Compliant / Non-Compliant / Not Applicable
+- [x] Source evidence and rationale
+- [x] Human reviewer confirmation
+- [x] Assessment summary and history
+- [x] Controlled Phase 4 test compared 8 BNM clauses with 4 internal-policy sections, stored 8 findings, and verified reviewer confirmation plus pending-review history
+
+## Phase 5 — Action, Remediation & Evidence Management ✅
+- [x] Convert gaps to actions
+- [x] Assign Business Unit, owner, severity and due date
+- [x] Evidence upload/submission
+- [x] User-facing remediation evidence upload UI added
+- [x] Connect evidence upload UI to secure storage and action/evidence records
+- [x] Evidence upload target validated against an open remediation action and completed with three immutable audit events
+- [x] Compliance evidence review
+- [x] Date extension approval
+- [x] Verified closure
+- [x] Controlled Phase 5 lifecycle created action `94a214f9-eedb-4342-ae0e-8f328e6ac7ce`, approved one evidence item and one due-date extension, verified closure, and preserved six immutable audit events
+
+## Phase 6 — Reminder, Due Date & Escalation Engine ✅
+- [x] Upcoming-due reminders
+- [x] Due-date reminders
+- [x] Overdue flagging
+- [x] Repeated reminders
+- [x] BU / Compliance / management escalation
+- [x] Audit reminder events
+- [x] Controlled Phase 6 test sent 13 reminders across two cycles with zero failures, including owner, BU, Compliance and management routing; preserved 39 delivery events and 26 immutable audit events
+
+## Phase 7 — Regulatory CET / Control Effectiveness Testing ✅
+- [x] Regulatory requirement → control mapping
+- [x] Test frequency / methodology / evidence
+- [x] Tester and independent reviewer
+- [x] Effective / Partially Effective / Ineffective / Not Tested / Not Applicable
+- [x] Auto-create remediation from ineffective control
+- [x] Native CET workspace integrated into the canonical iOS-style Noventra shell
+- [x] Protected n8n workflow configured and published
+- [x] Controlled Phase 7 lifecycle mapped 4 requirements to 4 controls, tested and independently reviewed 4 items, approved 3 evidence records, calculated a 50% ineffective rating and automatically created 1 high-severity remediation action
+- [x] Verified latest database summary as approved with 1 Effective, 1 Partially Effective, 1 Ineffective and 1 Not Applicable result; verified 14 recent CET audit events across the two controlled executions
+
+## Phase 8 — Configurable Workflow & Form Builder ✅
+- [x] Workflow builder
+- [x] Approval routing
+- [x] Conditional/risk-based routing
+- [x] Form builder
+- [x] Reusable/versioned templates
+- [x] Native Builder workspace integrated into the canonical iOS-style Noventra shell
+- [x] Authenticated save/publish APIs with immutable audit events
+- [x] Controlled lifecycle published a 3-field remediation form and linked 2-step approval workflow with 1 high-risk route and 4 audit events
+
+## Phase 9 — Customizable Dashboard ✅
+- [x] Widget framework
+- [x] User-specific add/remove/reorder/resize
+- [x] Gap, action, pending, overdue, evidence, CET and trend widgets
+- [x] User filters and saved layouts
+- [x] Native dashboard workspace integrated into the canonical iOS-style Noventra shell
+- [x] Authenticated layout save/load APIs with immutable audit events prepared
+- [x] Apply the Phase 9 migration and verify the connected save/reload/audit lifecycle
+- [x] Controlled acceptance saved and reloaded an 8-widget user layout with period filters and preserved one immutable audit event
+
+## Phase 10 — Noventra Intelligence ✅
+- [x] Platform-wide grounded AI architecture and context contract
+- [x] Exact regulatory citation validation
+- [x] Gap/remediation/evidence/CET/workflow/dashboard assistance
+- [x] No-evidence fallback
+- [x] Human approval guardrails with no operational mutation
+- [x] Governed query, citation, suggestion and review schema applied in Supabase
+- [x] Native Intelligence workspace integrated into the canonical iOS-style Noventra shell
+- [x] Configure and publish the Phase 10 n8n workflow
+- [x] Verify sourced, cross-module and no-evidence controlled tests
+- [x] Controlled sourced test returned exact authoritative BNM citations with document, version, page, section and source links; synthetic test sources were excluded
+- [x] Controlled cross-module test produced operational-only prioritisation when no verified regulatory evidence matched, with an explicit no-conclusion warning
+- [x] Human approval changed only the governed Intelligence record, preserved an immutable approval audit event and left gap, action, evidence, CET and workflow counts unchanged
+
+## Phase 11 — Reporting, Management Information & Exports ⬜
+- [ ] Gap, action, overdue, BU exposure and CET reports
+- [ ] Regulatory requirement coverage
+- [ ] Excel/PDF export
+- [ ] Management packs and scheduled reporting
+
+## Phase 12 — Roles, Permissions & Audit Trail ⬜
+- [ ] Compliance / Reviewer / Manager / Head / BU / Admin roles
+- [ ] Page and record-level access
+- [ ] RLS by role
+- [ ] Segregation of duties
+- [ ] Full decision/evidence/approval history
+
+## Phase 13 — Production Readiness & Reliability ⬜
+- [ ] Rate limiting
+- [ ] Central logs/error tracking
+- [ ] Retry and failed-job handling
+- [ ] Backup/restore/fallback
+- [ ] CI/CD and automated regression tests
+- [ ] Security hardening and secrets management
+- [ ] Performance/scaling review
+
+## Current build position
+Phases 1–10 are complete. Noventra Intelligence is published and verified across the regulatory, gap, remediation, evidence, CET, workflow and dashboard contexts, with authoritative citations, safe no-evidence handling, human approval and immutable audit evidence. Phase 11 — Reporting, Management Information & Exports — is next.
+
+## UI completion gate
+A phase is marked ✅ only when its backend/workflow capability, Noventra UI integration, end-to-end user flow and audit check are complete. Standalone phase pages are development workspaces only and must render inside the canonical Noventra shell before completion.
+
+## UI version control
+- **Noventra v0.3** — original Apple-inspired intelligence concept: liquid-glass surfaces, soft gradients, floating bottom dock, Noventra orb, rounded sheets and subtle motion.
+- **Pre-v0.4 rollback snapshot** — branch `noventra-canonical-pre-ios-restore-2026-11-29` preserves the clean canonical structure before visual restoration.
+- **Noventra v0.4** — restored original Apple-inspired design direction on the canonical UI while preserving Phase 3–6 module integration, corrected phase status, upload integration gates, authentication and live AI foundation.
+- **Noventra v0.4.1** — user-facing brand capitalization standardized to “Noventra” across the canonical UI; technical identifiers remain unchanged for compatibility.
+- **Noventra v0.4.2** — capitalized the visible Noventra logo mark from “n” to “N” on both the sign-in screen and authenticated application header.
+- **Noventra v0.4.3** — restored Home as the operational Compliance Dashboard with regulatory, gap, remediation, overdue, evidence-review, escalation and CET-readiness widgets; Build Audit remains separate.
+- **Pre-Phase 7 rollback snapshot** — branch `noventra-pre-phase7-2026-11-29` preserves v0.4.3 before CET integration.
+- **Noventra v0.5.0** — added the native Regulatory CET workspace, CET dashboard signals, reports and build-audit status within the existing iOS-style liquid-glass system. No visual-direction reset or traditional enterprise-UI drift.
+- **Pre-Phase 3–5 integration rollback snapshot** — branch `noventra-pre-phase345-integration-2026-11-29` preserves v0.5.0 before the shared secure-upload integration.
+- **Noventra v0.6.0** — connected the existing regulatory, internal-document and evidence upload controls to private Supabase Storage, authenticated job registration and the published Phase 3–5 n8n router while preserving the iOS-style liquid-glass UI.
+- **Pre-Phase 8 rollback snapshot** — branch `noventra-pre-phase8-2026-11-30` preserves v0.6.0 before the configurable builder integration.
+- **Noventra v0.7.0** — added the native Workflow & Form Builder with immutable versions, ordered approval steps, conditional risk routing and authenticated publication while preserving the iOS-style liquid-glass UI.
+- **Pre-Phase 9 rollback snapshot** — branch `noventra-pre-phase9-2026-11-30` preserves v0.7.0 before the customizable dashboard integration.
+- **Noventra v0.8.0** — adds user-specific dashboard widgets, saved layouts, filters, drag/reorder and resize controls within the existing iOS-style liquid-glass experience, verified through the connected save/reload/audit lifecycle.
+- **Pre-Phase 10 rollback snapshot** — branch `noventra-pre-phase10-2026-11-30` preserves v0.8.0 before platform-wide Intelligence integration.
+- **Noventra v0.9.0** — adds governed cross-module Intelligence, authoritative BNM clause citations, draft recommendations, no-evidence handling and human review inside the existing iOS-style experience. Connected workflow, approval and audit acceptance are verified.
+- Future UI changes must preserve this visual direction unless explicitly approved otherwise.

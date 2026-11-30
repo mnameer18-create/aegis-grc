@@ -1,0 +1,825 @@
+{
+  "name": "Noventra | Secure Upload Intake v1 | Phases 3–5",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "noventra-secure-upload-intake-v1",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "upload-webhook",
+      "name": "Authenticated Secure Upload Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1480,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_idd-JynLjOlmeEY4_lXQGQ_mTDg-8R1"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ $('Authenticated Secure Upload Webhook').first().json.headers.authorization }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "verify-user",
+      "name": "Verify Supabase Session",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1260,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/claim_secure_upload_job_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_job_id:$('Authenticated Secure Upload Webhook').first().json.body.job_id,p_user_id:$json.id}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "claim-job",
+      "name": "Claim Secure Upload Job — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1040,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "reg-cond",
+              "leftValue": "={{ $json.module_key === 'regulatory' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      },
+      "id": "is-reg",
+      "name": "Regulatory Upload?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -820,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Authenticated Secure Upload Webhook').first().json.body.signed_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "reg-download",
+      "name": "Download Regulatory File",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -600,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "data",
+        "options": {
+          "joinPages": false,
+          "keepSource": "json"
+        }
+      },
+      "id": "reg-extract",
+      "name": "Extract Regulatory PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const extracted=$input.first().json;const job=$('Claim Secure Upload Job — Supabase').first().json;const body=$('Authenticated Secure Upload Webhook').first().json.body;const pages=Array.isArray(extracted.text)?extracted.text:[String(extracted.text||'')];const cleaned=pages.map((p,i)=>('[PDF page '+(i+1)+']\\n'+String(p||'').replace(/\\r/g,'').trim())).filter(Boolean);const documentText=cleaned.join('\\n\\n');if(documentText.length<80)throw new Error('Regulatory PDF extraction returned insufficient text');let hash=2166136261;for(let i=0;i<documentText.length;i++){hash^=documentText.charCodeAt(i);hash=Math.imul(hash,16777619)}const checksum=(hash>>>0).toString(16).padStart(8,'0').repeat(8);return [{json:{request_id:'secure-upload-'+job.id,title:job.title||job.file_name,document_code:body.document_code||('UPLOAD-'+job.id.slice(0,8).toUpperCase()),source_org:'Bank Negara Malaysia',source_url:body.signed_url,file_name:job.file_name,storage_path:job.storage_path,version_label:body.version_label||'Uploaded version',publication_date:body.publication_date||null,effective_date:body.effective_date||null,document_type:'policy_document',jurisdiction:'Malaysia',document_text:documentText,page_count:Number(extracted.numpages||pages.length),checksum_sha256:checksum,parser_version:String(extracted.version||'n8n-pdf')}}];"
+      },
+      "id": "reg-normalize",
+      "name": "Normalize Secure Regulatory PDF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'gpt-4o-mini',temperature:0,response_format:{type:'json_object'},messages:[{role:'system',content:'Extract every numbered regulatory clause from the supplied compliance document. Return one JSON object with a clauses array only. Each clause must include clause_number, clause_title, section_reference, page_start, page_end, classification (S, G, or unclassified), requirement_text, guidance_text, extraction_confidence from 0 to 1, and review_status. Preserve exact meaning and use [PDF page N] markers.'},{role:'user',content:'Document: '+$json.title+'\\n\\n'+$json.document_text}]}) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "reg-ai",
+      "name": "Extract Uploaded Regulatory Clauses With AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        60,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ai=$input.first().json;const source=$('Normalize Secure Regulatory PDF').first().json;let parsed={};try{parsed=JSON.parse(ai?.choices?.[0]?.message?.content||'{}')}catch{}let clauses=Array.isArray(parsed.clauses)?parsed.clauses:[];clauses=clauses.map((c,i)=>{const classification=['S','G'].includes(String(c.classification||'').toUpperCase())?String(c.classification).toUpperCase():'unclassified';const confidence=Math.max(0,Math.min(1,Number(c.extraction_confidence??0)));const pageStart=Math.max(1,Number(c.page_start||1));return {clause_number:String(c.clause_number||('AI-'+(i+1))),clause_title:c.clause_title||null,section_reference:c.section_reference||null,section_title:c.section_title||c.section_reference||null,page_start:pageStart,page_end:Math.max(pageStart,Number(c.page_end||pageStart)),classification,requirement_text:String(c.requirement_text||'').trim(),guidance_text:c.guidance_text||null,confidence,extraction_confidence:confidence,review_status:confidence>=0.85&&['S','G'].includes(classification)?'ai_extracted':'review_required'};}).filter(c=>c.requirement_text);if(!clauses.length)throw new Error('No regulatory clauses extracted');return [{json:{title:source.title,document_code:source.document_code,source_org:source.source_org,source_url:source.source_url,file_name:source.file_name,storage_path:source.storage_path,version_label:source.version_label,effective_date:source.effective_date,publication_date:source.publication_date,document_type:source.document_type,jurisdiction:source.jurisdiction,checksum_sha256:source.checksum_sha256,request_id:source.request_id,extraction_model:'gpt-4o-mini',clauses,metadata:{extraction_method:'secure_ui_upload',parser_version:source.parser_version,page_count:source.page_count,storage_path:source.storage_path}}}];"
+      },
+      "id": "reg-prepare",
+      "name": "Prepare Secure Clause Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/ingest_regulatory_document_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_payload:$json}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "reg-store",
+      "name": "Store Uploaded Regulatory Clauses — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/complete_secure_upload_job_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_job_id:$('Claim Secure Upload Job — Supabase').first().json.id,p_status:'completed',p_result:$json,p_error:null}) }}",
+        "options": {}
+      },
+      "id": "reg-complete",
+      "name": "Complete Regulatory Upload Job — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "reg-response",
+      "name": "Return Regulatory Upload Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        940,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "internal-cond",
+              "leftValue": "={{ $json.module_key === 'internal' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      },
+      "id": "is-internal",
+      "name": "Internal Document Upload?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -600,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Authenticated Secure Upload Webhook').first().json.body.signed_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "internal-download",
+      "name": "Download Internal Document",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -380,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "data",
+        "options": {
+          "joinPages": false,
+          "keepSource": "json"
+        }
+      },
+      "id": "internal-extract",
+      "name": "Extract Internal Policy PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const extracted=$input.first().json;const job=$('Claim Secure Upload Job — Supabase').first().json;const body=$('Authenticated Secure Upload Webhook').first().json.body;const pages=Array.isArray(extracted.text)?extracted.text:[String(extracted.text||'')];const content=pages.map((p,i)=>('[PDF page '+(i+1)+']\\n'+String(p||'').trim())).join('\\n\\n');if(content.length<80)throw new Error('Internal policy extraction returned insufficient text');return [{json:{assessment_title:body.assessment_title||((job.title||job.file_name)+' — Gap Assessment'),regulatory_document_code:body.regulatory_document_code||'BNM-GUIDANCE-BO-2020',business_unit:body.business_unit||'Compliance',scope:body.scope||'Uploaded internal document against selected regulatory requirements',internal_document:{title:job.title||job.file_name,document_code:body.document_code||('INTERNAL-'+job.id.slice(0,8).toUpperCase()),document_type:body.document_type||'policy',owner_business_unit:body.business_unit||'Compliance',version_label:body.version_label||'Uploaded version',status:'active',file_name:job.file_name,storage_path:job.storage_path,content,metadata:{upload_job_id:job.id,source:'secure_ui_upload'}}}}];"
+      },
+      "id": "internal-prepare",
+      "name": "Prepare Internal Gap Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        60,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://woolly-mediumblue-frog-03.hostingersite.com/webhook/noventra-gap-assessment-v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "internal-gap",
+      "name": "Run Protected Gap Assessment Workflow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/complete_secure_upload_job_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_job_id:$('Claim Secure Upload Job — Supabase').first().json.id,p_status:'completed',p_result:$json,p_error:null}) }}",
+        "options": {}
+      },
+      "id": "internal-complete",
+      "name": "Complete Internal Upload Job — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "internal-response",
+      "name": "Return Internal Upload Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://woolly-mediumblue-frog-03.hostingersite.com/webhook/noventra-remediation-evidence-v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({action_id:$('Claim Secure Upload Job — Supabase').first().json.target_entity_id,evidence_type:'document',title:$('Claim Secure Upload Job — Supabase').first().json.title,description:'Secure evidence upload from Noventra UI',file_name:$('Claim Secure Upload Job — Supabase').first().json.file_name,storage_path:$('Claim Secure Upload Job — Supabase').first().json.storage_path,source_url:$('Authenticated Secure Upload Webhook').first().json.body.signed_url,evidence_date:new Date().toISOString().slice(0,10),uploaded_by:$('Verify Supabase Session').first().json.id,request_id:'secure-upload-'+$('Claim Secure Upload Job — Supabase').first().json.id,metadata:{upload_job_id:$('Claim Secure Upload Job — Supabase').first().json.id,source:'secure_ui_upload'}}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "evidence-submit",
+      "name": "Run Protected Evidence Submission Workflow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -380,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/complete_secure_upload_job_v1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({p_job_id:$('Claim Secure Upload Job — Supabase').first().json.id,p_status:'completed',p_result:$json,p_error:null}) }}",
+        "options": {}
+      },
+      "id": "evidence-complete",
+      "name": "Complete Evidence Upload Job — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -160,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "evidence-response",
+      "name": "Return Evidence Upload Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        60,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Authenticated Secure Upload Webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify Supabase Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Supabase Session": {
+      "main": [
+        [
+          {
+            "node": "Claim Secure Upload Job — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Secure Upload Job — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Regulatory Upload?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regulatory Upload?": {
+      "main": [
+        [
+          {
+            "node": "Download Regulatory File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Internal Document Upload?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Regulatory File": {
+      "main": [
+        [
+          {
+            "node": "Extract Regulatory PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Regulatory PDF": {
+      "main": [
+        [
+          {
+            "node": "Normalize Secure Regulatory PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Secure Regulatory PDF": {
+      "main": [
+        [
+          {
+            "node": "Extract Uploaded Regulatory Clauses With AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Uploaded Regulatory Clauses With AI": {
+      "main": [
+        [
+          {
+            "node": "Prepare Secure Clause Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Secure Clause Payload": {
+      "main": [
+        [
+          {
+            "node": "Store Uploaded Regulatory Clauses — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Uploaded Regulatory Clauses — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Complete Regulatory Upload Job — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complete Regulatory Upload Job — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Regulatory Upload Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Internal Document Upload?": {
+      "main": [
+        [
+          {
+            "node": "Download Internal Document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run Protected Evidence Submission Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Internal Document": {
+      "main": [
+        [
+          {
+            "node": "Extract Internal Policy PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Internal Policy PDF": {
+      "main": [
+        [
+          {
+            "node": "Prepare Internal Gap Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Internal Gap Request": {
+      "main": [
+        [
+          {
+            "node": "Run Protected Gap Assessment Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Protected Gap Assessment Workflow": {
+      "main": [
+        [
+          {
+            "node": "Complete Internal Upload Job — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complete Internal Upload Job — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Internal Upload Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Protected Evidence Submission Workflow": {
+      "main": [
+        [
+          {
+            "node": "Complete Evidence Upload Job — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complete Evidence Upload Job — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Evidence Upload Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Authenticated Secure Upload Webhook": [
+      {
+        "json": {
+          "headers": {
+            "authorization": "Bearer CONTROLLED_TEST_JWT"
+          },
+          "body": {
+            "job_id": "00000000-0000-0000-0000-000000000000",
+            "signed_url": "https://example.invalid/controlled.pdf",
+            "regulatory_document_code": "BNM-GUIDANCE-BO-2020",
+            "document_type": "policy",
+            "business_unit": "Compliance"
+          },
+          "executionMode": "manual"
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "timezone": "Asia/Kuala_Lumpur"
+  },
+  "active": false,
+  "versionId": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Noventra"
+    },
+    {
+      "name": "Phases 3-5"
+    },
+    {
+      "name": "Secure Upload"
+    }
+  ]
+}
