@@ -2,6 +2,27 @@
 
 Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Blocked
 
+## Independent verification — 30 Nov 2026
+
+Verified by the Noventra technical assurance review against the live Supabase project, n8n instance and this repository. Full findings: [`docs/ASSURANCE.md`](ASSURANCE.md).
+
+Phases 3–7 are corrected from ✅ to 🟡 under this tracker's own completion rule (backend, **UI integration**, end-to-end user flow and audit check). Their backends and n8n workflows are built and were exercised in controlled tests, and document/evidence uploads are connected. However, the embedded workspaces in `modules/` are static pages with fixed sample content: they do not load live data or trigger the review, approval, closure or CET actions. Those actions run only through protected n8n webhooks.
+
+| Phase | Backend & workflow | UI integration | Verified status |
+|---|---|---|---|
+| 1 Foundation | ✅ | ✅ | ✅ |
+| 2 Data model | ✅ (all 40 functions in repo match live) | n/a | ✅ |
+| 3 Ingestion & library | ✅ (5 documents, 14 clauses, **1** RAG chunk) | Upload ✅ · Library static | 🟡 |
+| 4 Gap assessment | ✅ | Upload ✅ · Results/review static | 🟡 |
+| 5 Remediation & evidence | ✅ (server-only since 30 Nov) | Evidence upload ✅ · Review/extension/closure static | 🟡 |
+| 6 Reminders & escalation | ✅ (daily schedule live) | Static | 🟡 |
+| 7 CET | ✅ (server-only since 30 Nov) | Workspace not connected to CET actions | 🟡 |
+| 8 Builder | ✅ | ✅ | ✅ |
+| 9 Dashboard | ✅ | ✅ | ✅ |
+| 10 Intelligence | ✅ | ✅ | ✅ (regulatory corpus thin — 1 chunk) |
+
+Audit events: "immutable" was a design statement until 30 Nov 2026; it is now enforced by trigger (migration 016).
+
 ## Phase 1 — Foundation & Rebrand ✅
 - [x] Rename user-facing Aegis branding to Noventra
 - [x] Add “Powered by AI” tagline
@@ -30,7 +51,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Reminder / escalation rule definitions (migration prepared)
 - [x] Apply and verify Phase 2 completion migration in Supabase
 
-## Phase 3 — Regulatory Document Ingestion & Requirements Library ✅
+## Phase 3 — Regulatory Document Ingestion & Requirements Library 🟡
 - [x] Controlled clause-ingestion RPC
 - [x] Version/checksum duplicate protection
 - [x] Page/section/source traceability contract
@@ -42,7 +63,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] AI clause extraction from source document
 - [x] Controlled AI extraction test stored S/G clauses with page, section, confidence and review status
 - [x] Protected extracted-text clause ingestion workflow tested and published
-- [x] Requirements Library frontend
+- [x] Requirements Library frontend — ⚠ static page (`modules/requirements-library.html`), not connected to the library API
 - [x] User-facing BNM document upload UI added
 - [x] Connect upload UI to secure Supabase Storage + ingestion workflow
 - [x] Owner-bound regulatory upload job completed through registered → claimed → completed with three immutable audit events
@@ -51,7 +72,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Filters for S/G, applicability and review status
 - [x] Compliance applicability confirmation UI
 
-## Phase 4 — AI Gap Assessment Engine ✅
+## Phase 4 — AI Gap Assessment Engine 🟡
 - [x] Upload/select internal Policy, SOP/OSOPM and Process documents
 - [x] User-facing internal document upload UI added
 - [x] Connect internal document upload UI to secure storage/extraction workflow
@@ -63,7 +84,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Assessment summary and history
 - [x] Controlled Phase 4 test compared 8 BNM clauses with 4 internal-policy sections, stored 8 findings, and verified reviewer confirmation plus pending-review history
 
-## Phase 5 — Action, Remediation & Evidence Management ✅
+## Phase 5 — Action, Remediation & Evidence Management 🟡
 - [x] Convert gaps to actions
 - [x] Assign Business Unit, owner, severity and due date
 - [x] Evidence upload/submission
@@ -75,7 +96,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Verified closure
 - [x] Controlled Phase 5 lifecycle created action `94a214f9-eedb-4342-ae0e-8f328e6ac7ce`, approved one evidence item and one due-date extension, verified closure, and preserved six immutable audit events
 
-## Phase 6 — Reminder, Due Date & Escalation Engine ✅
+## Phase 6 — Reminder, Due Date & Escalation Engine 🟡
 - [x] Upcoming-due reminders
 - [x] Due-date reminders
 - [x] Overdue flagging
@@ -84,7 +105,7 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Bloc
 - [x] Audit reminder events
 - [x] Controlled Phase 6 test sent 13 reminders across two cycles with zero failures, including owner, BU, Compliance and management routing; preserved 39 delivery events and 26 immutable audit events
 
-## Phase 7 — Regulatory CET / Control Effectiveness Testing ✅
+## Phase 7 — Regulatory CET / Control Effectiveness Testing 🟡
 - [x] Regulatory requirement → control mapping
 - [x] Test frequency / methodology / evidence
 - [x] Tester and independent reviewer
@@ -159,19 +180,19 @@ A phase is marked ✅ only when its backend/workflow capability, Noventra UI int
 
 ## UI version control
 - **Noventra v0.3** — original Apple-inspired intelligence concept: liquid-glass surfaces, soft gradients, floating bottom dock, Noventra orb, rounded sheets and subtle motion.
-- **Pre-v0.4 rollback snapshot** — branch `noventra-canonical-pre-ios-restore-2026-11-29` preserves the clean canonical structure before visual restoration.
+- **Pre-v0.4 rollback snapshot** — tag `snapshots/noventra-canonical-pre-ios-restore-2026-11-29` preserves the clean canonical structure before visual restoration.
 - **Noventra v0.4** — restored original Apple-inspired design direction on the canonical UI while preserving Phase 3–6 module integration, corrected phase status, upload integration gates, authentication and live AI foundation.
 - **Noventra v0.4.1** — user-facing brand capitalization standardized to “Noventra” across the canonical UI; technical identifiers remain unchanged for compatibility.
 - **Noventra v0.4.2** — capitalized the visible Noventra logo mark from “n” to “N” on both the sign-in screen and authenticated application header.
 - **Noventra v0.4.3** — restored Home as the operational Compliance Dashboard with regulatory, gap, remediation, overdue, evidence-review, escalation and CET-readiness widgets; Build Audit remains separate.
-- **Pre-Phase 7 rollback snapshot** — branch `noventra-pre-phase7-2026-11-29` preserves v0.4.3 before CET integration.
+- **Pre-Phase 7 rollback snapshot** — tag `snapshots/noventra-pre-phase7-2026-11-29` preserves v0.4.3 before CET integration.
 - **Noventra v0.5.0** — added the native Regulatory CET workspace, CET dashboard signals, reports and build-audit status within the existing iOS-style liquid-glass system. No visual-direction reset or traditional enterprise-UI drift.
-- **Pre-Phase 3–5 integration rollback snapshot** — branch `noventra-pre-phase345-integration-2026-11-29` preserves v0.5.0 before the shared secure-upload integration.
+- **Pre-Phase 3–5 integration rollback snapshot** — tag `snapshots/noventra-pre-phase345-integration-2026-11-29` preserves v0.5.0 before the shared secure-upload integration.
 - **Noventra v0.6.0** — connected the existing regulatory, internal-document and evidence upload controls to private Supabase Storage, authenticated job registration and the published Phase 3–5 n8n router while preserving the iOS-style liquid-glass UI.
-- **Pre-Phase 8 rollback snapshot** — branch `noventra-pre-phase8-2026-11-30` preserves v0.6.0 before the configurable builder integration.
+- **Pre-Phase 8 rollback snapshot** — tag `snapshots/noventra-pre-phase8-2026-11-30` preserves v0.6.0 before the configurable builder integration.
 - **Noventra v0.7.0** — added the native Workflow & Form Builder with immutable versions, ordered approval steps, conditional risk routing and authenticated publication while preserving the iOS-style liquid-glass UI.
-- **Pre-Phase 9 rollback snapshot** — branch `noventra-pre-phase9-2026-11-30` preserves v0.7.0 before the customizable dashboard integration.
+- **Pre-Phase 9 rollback snapshot** — tag `snapshots/noventra-pre-phase9-2026-11-30` preserves v0.7.0 before the customizable dashboard integration.
 - **Noventra v0.8.0** — adds user-specific dashboard widgets, saved layouts, filters, drag/reorder and resize controls within the existing iOS-style liquid-glass experience, verified through the connected save/reload/audit lifecycle.
-- **Pre-Phase 10 rollback snapshot** — branch `noventra-pre-phase10-2026-11-30` preserves v0.8.0 before platform-wide Intelligence integration.
+- **Pre-Phase 10 rollback snapshot** — tag `snapshots/noventra-pre-phase10-2026-11-30` preserves v0.8.0 before platform-wide Intelligence integration.
 - **Noventra v0.9.0** — adds governed cross-module Intelligence, authoritative BNM clause citations, draft recommendations, no-evidence handling and human review inside the existing iOS-style experience. Connected workflow, approval and audit acceptance are verified.
 - Future UI changes must preserve this visual direction unless explicitly approved otherwise.

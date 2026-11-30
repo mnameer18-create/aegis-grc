@@ -1,48 +1,41 @@
 # Noventra Compliance v0.9.0
 
-AI-first compliance management in an iOS-style liquid-glass product shell.
+AI-first compliance management in an iOS-style liquid-glass product shell. Powered by AI.
 
-## Current build position
+**Live app:** https://mnameer18-create.github.io/aegis-grc/ (GitHub Pages, served from `main`). Sign-in required.
 
-Phases 1–10 are complete on branch `noventra-phase1-foundation`. Phase 10 is published and connected acceptance is verified. The master status and acceptance evidence are maintained in [NOVENTRA_BUILD_TRACKER.md](NOVENTRA_BUILD_TRACKER.md).
+## Repository layout
 
-## Integrated capability
-
-- Authenticated Supabase application access
-- Regulatory document ingestion and requirements library
-- AI-assisted clause extraction with human review
-- Internal policy/SOP/process gap assessment
-- Remediation actions, evidence review, extensions and verified closure
-- Reminder and escalation engine
-- Regulatory CET and automatic remediation creation
-- Immutable audit events across controlled lifecycle changes
-- Private, owner-bound file storage for regulatory PDFs, internal documents and remediation evidence
-- Published n8n secure-upload router connecting the canonical UI to the Phase 3–5 workflows
-- Configurable, versioned workflow and form builder with conditional approval routing
-- User-specific dashboard widgets, layouts, filters, reordering and resizing
-- Governed platform-wide Intelligence with exact citations and human review
+| Path | Contents |
+|---|---|
+| `index.html` | The canonical Noventra application (single page) |
+| `modules/` | Workspaces embedded by `index.html` (Requirements Library, Gap Assessment, Remediation & Evidence, Reminders) |
+| `supabase/migrations/` | Ordered database schema and functions, `001`–`016` |
+| `supabase/functions/` | Edge Function source |
+| `n8n/workflows/` | n8n workflow exports (no secrets) |
+| `docs/BUILD_TRACKER.md` | Master build tracker with verified phase status |
+| `docs/ASSURANCE.md` | Independent assurance findings, actions and decision log |
+| `docs/DEVELOPMENT_RULES.md` | How changes are made, reviewed and released |
+| `docs/phases/` | Phase-by-phase build records |
+| `archive/` | Superseded pages and the v0.3 demo. Not part of the app. |
 
 ## Architecture
 
-- Canonical UI: `index.html`
-- Database, RLS, RPC and audit layer: Supabase
-- Protected automation and AI orchestration: n8n
-- AI extraction and grounded assistance: OpenAI through server-side credentials
-- Secure upload bucket: `noventra-compliance-files` (private; 25 MB limit; MIME allowlist)
+Browser (`index.html`) → Supabase Auth → Supabase RPCs (`auth.uid()` checked) and protected n8n webhooks (JWT verified in the workflow) → OpenAI via server-side credentials → Supabase tables with append-only `audit_events`.
 
-Secrets remain server-side and are not stored in the repository or browser source.
+- Database: Supabase project `aegis-ai-test`, the only environment. RLS is on for every table; the browser has no direct table access.
+- Automation & AI orchestration: n8n on Hostinger.
+- Files: private bucket `noventra-compliance-files` (25 MB limit, MIME allowlist).
+- Secrets stay in Supabase and n8n. Only the Supabase publishable key appears in the browser, which is by design.
 
-## Version control
+## Status
 
-- Current UI: Noventra v0.9.0
-- Development branch: `noventra-phase1-foundation`
-- Pre-integration rollback: `noventra-pre-phase345-integration-2026-11-29`
-- Pre-Phase 8 rollback: `noventra-pre-phase8-2026-11-30`
-- Pre-Phase 9 rollback: `noventra-pre-phase9-2026-11-30`
-- Pre-Phase 10 rollback: `noventra-pre-phase10-2026-11-30`
+Phases 1, 2, 8, 9 and 10 are verified complete. Phases 3–7 have working backends, but their workspaces are not yet connected to live data. See `docs/BUILD_TRACKER.md`.
 
-The original iOS-style Noventra direction—liquid-glass surfaces, soft gradients, floating dock, rounded sheets and subtle motion—remains the design baseline.
+New phases are on hold until the consolidation actions in `docs/ASSURANCE.md` are closed. Next planned: Phase 11 — Reporting, Management Information & Exports.
 
-## Next phase
+## Versions
 
-Begin Phase 11 — Reporting, Management Information & Exports.
+Releases are tagged (`v0.9.0` is the Phase 10 build). Earlier rollback points are tags under `snapshots/`. The previous `main` line (v0.3/v0.4 publish commits) is tag `archive/main-legacy-2026-11-29`.
+
+Design baseline: the iOS-style direction (liquid-glass surfaces, soft gradients, floating dock, rounded sheets, subtle motion) is preserved unless explicitly approved otherwise.
