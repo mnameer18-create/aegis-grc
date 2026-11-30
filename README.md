@@ -1,10 +1,10 @@
-# Noventra Compliance v0.8.0
+# Noventra Compliance v0.9.0 Candidate
 
 AI-first compliance management in an iOS-style liquid-glass product shell.
 
 ## Current build position
 
-Phases 1–9 are complete on branch `noventra-phase1-foundation`. The master status and acceptance evidence are maintained in [NOVENTRA_BUILD_TRACKER.md](NOVENTRA_BUILD_TRACKER.md).
+Phases 1–9 are complete on branch `noventra-phase1-foundation`. Phase 10 is integrated and awaiting workflow publication and connected acceptance verification. The master status and acceptance evidence are maintained in [NOVENTRA_BUILD_TRACKER.md](NOVENTRA_BUILD_TRACKER.md).
 
 ## Integrated capability
 
@@ -20,6 +20,7 @@ Phases 1–9 are complete on branch `noventra-phase1-foundation`. The master sta
 - Published n8n secure-upload router connecting the canonical UI to the Phase 3–5 workflows
 - Configurable, versioned workflow and form builder with conditional approval routing
 - User-specific dashboard widgets, layouts, filters, reordering and resizing
+- Governed platform-wide Intelligence with exact citations and human review
 
 ## Architecture
 
@@ -33,14 +34,15 @@ Secrets remain server-side and are not stored in the repository or browser sourc
 
 ## Version control
 
-- Current UI: Noventra v0.8.0
+- Current UI candidate: Noventra v0.9.0
 - Development branch: `noventra-phase1-foundation`
 - Pre-integration rollback: `noventra-pre-phase345-integration-2026-11-29`
 - Pre-Phase 8 rollback: `noventra-pre-phase8-2026-11-30`
 - Pre-Phase 9 rollback: `noventra-pre-phase9-2026-11-30`
+- Pre-Phase 10 rollback: `noventra-pre-phase10-2026-11-30`
 
 The original iOS-style Noventra direction—liquid-glass surfaces, soft gradients, floating dock, rounded sheets and subtle motion—remains the design baseline.
 
 ## Next phase
 
-Phase 10 — Noventra Intelligence.
+Complete Phase 10 workflow publication and controlled acceptance, then begin Phase 11 — Reporting, Management Information & Exports.
