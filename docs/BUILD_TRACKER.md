@@ -11,7 +11,7 @@ Phases 3–7 are corrected from ✅ to 🟡 under this tracker's own completion 
 | Phase | Backend & workflow | UI integration | Verified status |
 |---|---|---|---|
 | 1 Foundation | ✅ | ✅ | ✅ |
-| 2 Data model | ✅ (all 40 functions in repo match live) | n/a | ✅ |
+| 2 Data model | ✅ (all 41 functions in repo match live) | n/a | ✅ |
 | 3 Ingestion & library | ✅ (5 documents, 14 clauses, **1** RAG chunk) | Upload ✅ · Library static | 🟡 |
 | 4 Gap assessment | ✅ | Upload ✅ · Results/review static | 🟡 |
 | 5 Remediation & evidence | ✅ (server-only since 30 Nov) | Evidence upload ✅ · Review/extension/closure static | 🟡 |

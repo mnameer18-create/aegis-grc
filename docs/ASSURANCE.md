@@ -17,7 +17,7 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 | A1 | Revoke anon/public EXECUTE on 17 legacy RPCs | NOV-001 | Now | ✅ Done 30 Nov (migration 015) |
 | A2/A3 | Make the 17 workflow RPCs server-only (service_role) | NOV-001, NOV-003 | Now | ✅ Done 30 Nov (migration 016). Verified: anon 0/17, authenticated 0/17, service_role 17/17 |
 | A4 | Enforce append-only `audit_events` | NOV-002 | Before pilot | ✅ Done 30 Nov (migration 016). Verified: UPDATE rejected; 78 rows intact |
-| A6 | All schema changes as numbered migrations in the repo | NOV-004 | Now | ✅ In place. Repo matches all 40 live functions; rule in `DEVELOPMENT_RULES.md` |
+| A6 | All schema changes as numbered migrations in the repo | NOV-004 | Now | ✅ In place. Repo matches all 41 live functions; rule in `DEVELOPMENT_RULES.md` |
 | A13 | Serve the real app from GitHub Pages | NOV-013 | Now | ✅ `main` now holds v0.9 |
 | A15 | Single source of truth on `main`; backup branches replaced by `docs/ROLLBACK_POINTS.md` | NOV-014 | Now | ✅ Done 1 Dec |
 | A16 | Correct phase statuses | NOV-015 | Now | ✅ Tracker corrected (Phases 3–7 → 🟡) |
@@ -61,7 +61,7 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 ## Verification evidence (30 Nov – 1 Dec 2026)
 - Supabase security advisor: the "anon can execute SECURITY DEFINER" lint is cleared. Remaining advisories: RLS-enabled-no-policy (intended: RPC-only access), authenticated SECURITY DEFINER functions (Phase 3 upload and 8–10 RPCs, which check `auth.uid()`), leaked-password protection (A7).
 - API logs: n8n uses the service-role key; the browser uses the publishable key with a signed-in session.
-- Drift check: all 40 public functions match `supabase/migrations/` (whitespace-normalised MD5).
+- Drift check: all 41 public functions match `supabase/migrations/` (whitespace-normalised MD5).
 - Secret scan of full git history (all branches): no secret keys or tokens found.
 
 ## Decision log
