@@ -47,3 +47,13 @@ Noventra Intelligence works across every Compliance module through one governed,
 4. Test a sourced regulatory question, a cross-module operational question and a no-evidence question.
 5. Verify query, citation, suggestion and audit records.
 6. Confirm a human approval does not mutate any operational module record.
+
+## Connected acceptance — 30 November 2026
+
+- Published `Noventra | Platform Intelligence v1.0 | Phase 10`, hardened through live version `v1.8`.
+- Verified an all-module question can prioritise connected gaps and remediation while explicitly withholding a regulatory conclusion when no authoritative evidence matches.
+- Verified a regulatory question returns exact citations to the authoritative Bank Negara Malaysia *Guidance on Beneficial Ownership*, including version, page, section and source URL.
+- Excluded synthetic Phase 3 test records from authoritative source selection.
+- Verified grouped citation parsing, unknown/malformed citation rejection, and suggestion removal when citation validation fails.
+- Approved one governed draft with a review comment; the audit trail recorded `intelligence_response_approved`.
+- Confirmed operational counts remained unchanged before and after approval: 8 gap findings, 6 actions, 1 evidence item, 4 CET items and 1 workflow definition.
