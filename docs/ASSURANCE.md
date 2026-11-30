@@ -19,7 +19,7 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 | A4 | Enforce append-only `audit_events` | NOV-002 | Before pilot | ✅ Done 30 Nov (migration 016). Verified: UPDATE rejected; 78 rows intact |
 | A6 | All schema changes as numbered migrations in the repo | NOV-004 | Now | ✅ In place. Repo matches all 40 live functions; rule in `DEVELOPMENT_RULES.md` |
 | A13 | Serve the real app from GitHub Pages | NOV-013 | Now | ✅ `main` now holds v0.9 |
-| A15 | Single source of truth on `main`; branches replaced by tags | NOV-014 | Now | ✅ Done 1 Dec |
+| A15 | Single source of truth on `main`; backup branches replaced by `docs/ROLLBACK_POINTS.md` | NOV-014 | Now | ✅ Done 1 Dec |
 | A16 | Correct phase statuses | NOV-015 | Now | ✅ Tracker corrected (Phases 3–7 → 🟡) |
 | C1 | Connect Phase 3–7 workspaces to live data and actions using JWT-verified flows | NOV-015, NOV-009 | Before pilot | Open — next development work |
 | C2 | Per-workflow webhook keys; move user-triggered actions to JWT-verified webhooks | NOV-009 | Before pilot | Open |
@@ -72,4 +72,4 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 | 30 Nov 2026 | New phases paused for a consolidation sprint | Owner |
 | 30 Nov 2026 | Claude given full rights to consolidate the repo and apply fixes without per-change approval | Owner |
 | 30 Nov 2026 | A2/A3 implemented as server-only grants instead of rewriting functions (no caller in the app; zero breakage) | Claude |
-| 1 Dec 2026 | Development branch merged into `main` without rewriting history; backup branches converted to tags | Claude |
+| 1 Dec 2026 | Development branch merged into `main` without rewriting history; backup branches replaced by commit-referenced rollback points (tag push not permitted from this session) | Claude |

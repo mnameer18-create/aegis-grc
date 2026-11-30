@@ -16,6 +16,7 @@ AI-first compliance management in an iOS-style liquid-glass product shell. Power
 | `docs/BUILD_TRACKER.md` | Master build tracker with verified phase status |
 | `docs/ASSURANCE.md` | Independent assurance findings, actions and decision log |
 | `docs/DEVELOPMENT_RULES.md` | How changes are made, reviewed and released |
+| `docs/ROLLBACK_POINTS.md` | Releases and rollback points with commit IDs |
 | `docs/phases/` | Phase-by-phase build records |
 | `archive/` | Superseded pages and the v0.3 demo. Not part of the app. |
 
@@ -36,6 +37,6 @@ New phases are on hold until the consolidation actions in `docs/ASSURANCE.md` ar
 
 ## Versions
 
-Releases are tagged (`v0.9.0` is the Phase 10 build). Earlier rollback points are tags under `snapshots/`. The previous `main` line (v0.3/v0.4 publish commits) is tag `archive/main-legacy-2026-11-29`.
+Every release and rollback point is listed with its commit in `docs/ROLLBACK_POINTS.md` (v0.9.0 = Phase 10 build). All of them are part of `main`'s history.
 
 Design baseline: the iOS-style direction (liquid-glass surfaces, soft gradients, floating dock, rounded sheets, subtle motion) is preserved unless explicitly approved otherwise.

@@ -180,19 +180,19 @@ A phase is marked ✅ only when its backend/workflow capability, Noventra UI int
 
 ## UI version control
 - **Noventra v0.3** — original Apple-inspired intelligence concept: liquid-glass surfaces, soft gradients, floating bottom dock, Noventra orb, rounded sheets and subtle motion.
-- **Pre-v0.4 rollback snapshot** — tag `snapshots/noventra-canonical-pre-ios-restore-2026-11-29` preserves the clean canonical structure before visual restoration.
+- **Pre-v0.4 rollback snapshot** — rollback point `noventra-canonical-pre-ios-restore-2026-11-29` (see [ROLLBACK_POINTS.md](ROLLBACK_POINTS.md)) preserves the clean canonical structure before visual restoration.
 - **Noventra v0.4** — restored original Apple-inspired design direction on the canonical UI while preserving Phase 3–6 module integration, corrected phase status, upload integration gates, authentication and live AI foundation.
 - **Noventra v0.4.1** — user-facing brand capitalization standardized to “Noventra” across the canonical UI; technical identifiers remain unchanged for compatibility.
 - **Noventra v0.4.2** — capitalized the visible Noventra logo mark from “n” to “N” on both the sign-in screen and authenticated application header.
 - **Noventra v0.4.3** — restored Home as the operational Compliance Dashboard with regulatory, gap, remediation, overdue, evidence-review, escalation and CET-readiness widgets; Build Audit remains separate.
-- **Pre-Phase 7 rollback snapshot** — tag `snapshots/noventra-pre-phase7-2026-11-29` preserves v0.4.3 before CET integration.
+- **Pre-Phase 7 rollback snapshot** — rollback point `noventra-pre-phase7-2026-11-29` (see [ROLLBACK_POINTS.md](ROLLBACK_POINTS.md)) preserves v0.4.3 before CET integration.
 - **Noventra v0.5.0** — added the native Regulatory CET workspace, CET dashboard signals, reports and build-audit status within the existing iOS-style liquid-glass system. No visual-direction reset or traditional enterprise-UI drift.
-- **Pre-Phase 3–5 integration rollback snapshot** — tag `snapshots/noventra-pre-phase345-integration-2026-11-29` preserves v0.5.0 before the shared secure-upload integration.
+- **Pre-Phase 3–5 integration rollback snapshot** — rollback point `noventra-pre-phase345-integration-2026-11-29` (see [ROLLBACK_POINTS.md](ROLLBACK_POINTS.md)) preserves v0.5.0 before the shared secure-upload integration.
 - **Noventra v0.6.0** — connected the existing regulatory, internal-document and evidence upload controls to private Supabase Storage, authenticated job registration and the published Phase 3–5 n8n router while preserving the iOS-style liquid-glass UI.
-- **Pre-Phase 8 rollback snapshot** — tag `snapshots/noventra-pre-phase8-2026-11-30` preserves v0.6.0 before the configurable builder integration.
+- **Pre-Phase 8 rollback snapshot** — rollback point `noventra-pre-phase8-2026-11-30` (see [ROLLBACK_POINTS.md](ROLLBACK_POINTS.md)) preserves v0.6.0 before the configurable builder integration.
 - **Noventra v0.7.0** — added the native Workflow & Form Builder with immutable versions, ordered approval steps, conditional risk routing and authenticated publication while preserving the iOS-style liquid-glass UI.
-- **Pre-Phase 9 rollback snapshot** — tag `snapshots/noventra-pre-phase9-2026-11-30` preserves v0.7.0 before the customizable dashboard integration.
+- **Pre-Phase 9 rollback snapshot** — rollback point `noventra-pre-phase9-2026-11-30` (see [ROLLBACK_POINTS.md](ROLLBACK_POINTS.md)) preserves v0.7.0 before the customizable dashboard integration.
 - **Noventra v0.8.0** — adds user-specific dashboard widgets, saved layouts, filters, drag/reorder and resize controls within the existing iOS-style liquid-glass experience, verified through the connected save/reload/audit lifecycle.
-- **Pre-Phase 10 rollback snapshot** — tag `snapshots/noventra-pre-phase10-2026-11-30` preserves v0.8.0 before platform-wide Intelligence integration.
+- **Pre-Phase 10 rollback snapshot** — rollback point `noventra-pre-phase10-2026-11-30` (see [ROLLBACK_POINTS.md](ROLLBACK_POINTS.md)) preserves v0.8.0 before platform-wide Intelligence integration.
 - **Noventra v0.9.0** — adds governed cross-module Intelligence, authoritative BNM clause citations, draft recommendations, no-evidence handling and human review inside the existing iOS-style experience. Connected workflow, approval and audit acceptance are verified.
 - Future UI changes must preserve this visual direction unless explicitly approved otherwise.

@@ -7,6 +7,6 @@ Build records written as each phase was delivered (Phase 2 has no separate recor
 | `phaseN/sql/*.sql` | `supabase/migrations/*.sql` |
 | `phaseN/n8n/*.json` | `n8n/workflows/*.json` |
 | `phase3/requirements-library.html` … `phase6/reminder-escalation.html` | `modules/*.html` |
-| branch `noventra-…` | tag `snapshots/noventra-…` |
+| branch `noventra-…` | rollback point in `../ROLLBACK_POINTS.md` |
 
 Verified status for every phase is in `../BUILD_TRACKER.md`.

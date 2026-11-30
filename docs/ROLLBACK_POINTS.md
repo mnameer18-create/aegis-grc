@@ -1,0 +1,21 @@
+# Rollback points
+
+Every commit below is part of `main`'s history. To inspect or restore one: `git checkout <commit>` or, on GitHub, open `https://github.com/mnameer18-create/aegis-grc/tree/<commit>`.
+
+These replaced the former backup branches on 1 Dec 2026.
+
+| Rollback point | Commit | Date | Description |
+|---|---|---|---|
+| `phase2-live-ai` | `75b6731d7f` | 24 Nov 2026 20:03 | Add global sign out control to Phase 2 app |
+| `phase3-rag-mvp` | `2c00a721d6` | 24 Nov 2026 20:13 | Add Phase 3 RAG MVP setup guide |
+| `noventra-canonical-pre-ios-restore-2026-11-29` | `c9a296c08b` | 29 Nov 2026 12:07 | fix: rebuild canonical Noventra UI from clean source |
+| `noventra-ui-ios-v0.4` | `8a04fffb77` | 29 Nov 2026 21:59 | docs: lock Noventra v0.4 visual direction and version control |
+| `noventra-ui-ios-v0.4.1` | `7c09154f2c` | 29 Nov 2026 22:03 | docs: record Noventra v0.4.1 branding update |
+| `noventra-ui-ios-v0.4.3` | `bcfe2afc18` | 29 Nov 2026 22:38 | docs: record Noventra v0.4.3 dashboard restoration |
+| `noventra-pre-phase7-2026-11-29` | `bcfe2afc18` | 29 Nov 2026 22:38 | docs: record Noventra v0.4.3 dashboard restoration |
+| `noventra-pre-phase345-integration-2026-11-29` | `9276015537` | 29 Nov 2026 23:00 | docs(phase7): record deployment and controlled test |
+| `noventra-pre-phase8-2026-11-30` | `cc603005b7` | 29 Nov 2026 15:49 | Refresh Noventra v0.6 integration overview |
+| `noventra-pre-phase9-2026-11-30` | `f1a1659ce1` | 30 Nov 2026 08:45 | Update Noventra overview for Phase 8 completion |
+| `noventra-pre-phase10-2026-11-30` | `491e177aa1` | 30 Nov 2026 20:30 | Verify Phase 9 acceptance |
+| `v0.9.0` (Phase 10 complete) | `9837a468b5` | 30 Nov 2026 22:03 | Last commit of the former development branch `noventra-phase1-foundation` |
+| `main-legacy-2026-11-29` | `2caa4624e5` | 29 Nov 2026 22:38 | Previous `main` line (v0.3/v0.4 publish commits) |

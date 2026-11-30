@@ -34,4 +34,4 @@ Before merging to `main`, the change is reviewed against these rules and given o
 - **NOT VERIFIED** — not enough evidence; do not merge
 
 ## 6. Versions
-Tag each release on `main` (`v0.9.0`, `v0.10.0`, …). Rollback points are tags, not branches.
+Record each release on `main` (`v0.10.0`, …) with its commit in `docs/ROLLBACK_POINTS.md`. Rollback points are commits on `main`, not separate branches.
