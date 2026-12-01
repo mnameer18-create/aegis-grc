@@ -3,7 +3,7 @@
 Project: `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`, region ap-northeast-1). This is currently the only environment.
 
 ## migrations/
-Ordered SQL files `001`–`016`. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
+Ordered SQL files `001`–`018`. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
 
 Drift check (30 Nov 2026): all 41 public functions in the live database match these files exactly (whitespace-normalised).
 
@@ -17,3 +17,5 @@ Before 30 Nov 2026 the SQL was applied manually through the SQL editor, so the d
 - Browser access is only through `SECURITY DEFINER` RPCs that check `auth.uid()` (Phases 3 upload, 8, 9, 10).
 - Workflow RPCs (Phases 3–7) are server-only: callable with the service role key from n8n.
 - `audit_events` is append-only (UPDATE/DELETE/TRUNCATE blocked by trigger).
+- Maker-checker: triggers block a reviewer from approving their own CET test, CET evidence, remediation evidence or extension request (018).
+- `gap_assessment_findings.ai_proposed_outcome` keeps the AI verdict permanently; `outcome` is the reviewer's decision (018).

@@ -14,9 +14,9 @@ Phases 3–7 were corrected from ✅ to 🟡 after independent review, then cons
 | 2 Data model | ✅ (all 51 live functions represented in repo) | n/a | ✅ |
 | 3 Ingestion & library | ✅ (6 documents, 43 clauses, **1** RAG chunk) | Live library, search/filter, applicability and review ✅ | ✅ |
 | 4 Gap assessment | ✅ | Live findings and reviewer confirmation ✅ | ✅ |
-| 5 Remediation & evidence | ✅ (workflow RPCs server-only since 30 Nov) | Live view ✅ · review/extension/closure actions built, not yet run live | 🟡 (gate G1, G4) |
+| 5 Remediation & evidence | ✅ (workflow RPCs server-only since 30 Nov) | Live view ✅ · review/extension/closure built; maker-checker enforced (018); not yet run live | 🟡 (gate G4) |
 | 6 Reminders & escalation | ✅ (daily schedule live) | Live queue, delivery outcomes and rules ✅ | ✅ |
-| 7 CET | ✅ (workflow RPCs server-only since 30 Nov) | Live view ✅ · test/review/complete built, not yet run live; reviewer independence not enforced; create/map n8n-only | 🟡 (gate G1, G4) |
+| 7 CET | ✅ (workflow RPCs server-only since 30 Nov) | Live view ✅ · test/review/complete built; reviewer independence enforced (018); not yet run live; create/map n8n-only | 🟡 (gate G4) |
 | 8 Builder | ✅ | ✅ | ✅ |
 | 9 Dashboard | ✅ | ✅ | ✅ |
 | 10 Intelligence | ✅ | ✅ | ✅ (regulatory corpus thin — 1 chunk) |

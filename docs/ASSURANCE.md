@@ -1,13 +1,13 @@
 # Noventra Development Assurance — Findings, Actions & Decisions
 
 Independent technical assurance of Noventra (GitHub, Supabase, n8n, live app).
-Last updated: 1 Dec 2026 21:30 MYT. Latest gate: **v0.9.1 (Phases 3–7 live) — PASS WITH CONDITIONS.** New phases remain on hold until G1–G4 and C2–C4 are closed.
+Last updated: 1 Dec 2026 21:30 MYT. Latest gate: **v0.9.1 (Phases 3–7 live) — PASS WITH CONDITIONS.** G1–G3 closed by migration 018. New phases remain on hold until G4 and C2–C4 are closed.
 
 ## Environment
 | Component | Identifier | Notes |
 |---|---|---|
 | GitHub | `mnameer18-create/aegis-grc` (public), `main` | GitHub Pages serves `main` |
-| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 34 tables, 51 functions, 1 Edge Function, 1 private bucket, 2 users |
+| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 34 tables, 53 functions, 1 Edge Function, 1 private bucket, 2 users |
 | n8n | `woolly-mediumblue-frog-03.hostingersite.com` | 7 Noventra, 3 AEGIS (legacy), 3 ReplyFlow (unrelated project) workflows |
 
 ## Actions
@@ -47,12 +47,16 @@ Last updated: 1 Dec 2026 21:30 MYT. Latest gate: **v0.9.1 (Phases 3–7 live) �
 
 **Conditions (before Phase 11 starts):**
 
-| # | Condition | Finding |
-|---|---|---|
-| G1 | Enforce maker-checker in the database: CET reviewer ≠ tester; extension approver ≠ requester; evidence reviewer ≠ submitter | NOV-020 |
-| G2 | Record `actor_user_id` (and the prior outcome as `before_state`) in the gap-finding review audit event | NOV-021 |
-| G3 | Preserve the AI-proposed gap outcome separately from the reviewer's final outcome | NOV-022 |
-| G4 | Run a two-user acceptance test of every Phase 3–7 action listed above, and record the evidence in the tracker | NOV-023 |
+| # | Condition | Finding | Status |
+|---|---|---|---|
+| G1 | Enforce maker-checker in the database: CET reviewer ≠ tester; extension approver ≠ requester; evidence reviewer ≠ submitter | NOV-020 | ✅ Migration 018 |
+| G2 | Record `actor_user_id` (and the prior outcome as `before_state`) in the gap-finding review audit event | NOV-021 | ✅ Migration 018 |
+| G3 | Preserve the AI-proposed gap outcome separately from the reviewer's final outcome | NOV-022 | ✅ Migration 018 |
+| G4 | Run a two-user acceptance test of every Phase 3–7 action listed above, and record the evidence in the tracker | NOV-023 | Open |
+
+**G1–G3 verification (migration 018, 1 Dec 2026):** a two-user test ran inside a rolled-back transaction. Self-approval was blocked for extensions, remediation evidence and CET items, and a missing reviewer was blocked; approval by a second user was allowed. A direct attempt to change `ai_proposed_outcome` was ignored. A gap review through the app wrapper recorded the reviewer, before/after outcome, the AI outcome and `ai_outcome_overridden=true`. No test data remained (audit rows unchanged at 85). Repo file matches the live function bodies.
+
+**UI follow-ups for the developer:** show `ai_proposed_outcome` next to the reviewer's decision in the Gap workspace; show a clear message when the database blocks a self-review.
 
 **Process notes:** migration 017 was applied outside Supabase's migration history (SQL editor), contrary to `DEVELOPMENT_RULES.md` §2; the function bodies match, so there is no drift. Phases were marked ✅ before the gate review.
 
@@ -79,9 +83,9 @@ Last updated: 1 Dec 2026 21:30 MYT. Latest gate: **v0.9.1 (Phases 3–7 live) �
 | NOV-017 | supabase-js loaded as floating `@2` without an integrity hash. | Low | Open |
 | NOV-018 | Regulatory RAG corpus holds 1 chunk, so Phase 10 citations have almost nothing to retrieve from. | Medium | Open (C4) |
 | NOV-019 | Two live n8n workflows have no export in the repo. | Low | Open |
-| NOV-020 | No segregation of duties: one user can record a CET test and also perform the "independent" review, request and approve their own extension, and submit and approve their own evidence. The tracker claims independent review. | Medium now / **High before pilot** | Open (G1) |
-| NOV-021 | `review_gap_assessment_finding_v1` writes its audit event without `actor_user_id` or `before_state`. The reviewer is stored on the finding, but the audit trail cannot show who decided or what changed. Both reviews today have a null actor. | Medium | Open (G2) |
-| NOV-022 | The AI-proposed gap outcome is overwritten when a reviewer confirms. AI-vs-human overrides cannot be reconstructed. | Medium | Probable; open (G3) |
+| NOV-020 | No segregation of duties: one user can record a CET test and also perform the "independent" review, request and approve their own extension, and submit and approve their own evidence. The tracker claims independent review. | Medium now / **High before pilot** | ✅ Resolved 1 Dec (migration 018): database triggers block self-review on CET items, CET evidence, remediation evidence and extensions, and require an identified reviewer |
+| NOV-021 | `review_gap_assessment_finding_v1` writes its audit event without `actor_user_id` or `before_state`. The reviewer is stored on the finding, but the audit trail cannot show who decided or what changed. Both reviews today have a null actor. | Medium | ✅ Resolved 1 Dec (migration 018) for new reviews. The 3 earlier events stay as recorded (append-only); the reviewer is on the finding row |
+| NOV-022 | The AI-proposed gap outcome is overwritten when a reviewer confirms. AI-vs-human overrides cannot be reconstructed. | Medium | ✅ Resolved 1 Dec (migration 018): `ai_proposed_outcome` column, captured on creation and immutable. 5 findings backfilled; 3 confirmed earlier are NULL (not recoverable) |
 | NOV-023 | Phase 5 and 7 user actions and the clause review were released without a live end-to-end run. | Medium | Open (G4) |
 | NOV-024 | Synthetic test records (NOVENTRA-TEST/WF-TEST/AI-TEST documents, Phase 6 "controlled action" items, CET controlled test) are shown alongside real BNM records in the live app. | Medium before pilot | Open (A5) |
 | NOV-025 | CET assessment creation and control mapping are not available in the app (n8n only). Review comments are collected through browser `prompt()` dialogs. | Observation | Open |
@@ -103,4 +107,5 @@ Last updated: 1 Dec 2026 21:30 MYT. Latest gate: **v0.9.1 (Phases 3–7 live) �
 | 30 Nov 2026 | A2/A3 implemented as server-only grants instead of rewriting functions (no caller in the app; zero breakage) | Claude |
 | 1 Dec 2026 | Development branch merged into `main` without rewriting history; backup branches replaced by commit-referenced rollback points (tag push not permitted from this session) | Claude |
 | 1 Dec 2026 | v0.9.1 gate: PASS WITH CONDITIONS (G1–G4) | Claude |
+| 1 Dec 2026 | G1–G3 fixed by Claude (owner approved) as migration 018, using table triggers so the rules apply whether a change comes from the app or n8n | Owner / Claude |
 | 1 Dec 2026 | Phase 3–7 user actions moved to authenticated browser RPC wrappers that derive the actor from `auth.uid()`; workflow-only RPCs remain service-role only | ChatGPT |
