@@ -278,6 +278,7 @@ begin
           f.reviewed_at,
           f.status,
           f.created_at,
+          (select ra.id from public.remediation_actions ra where ra.finding_id = f.id order by ra.created_at desc limit 1) as remediation_action_id,
           (f.ai_proposed_outcome is not null and f.outcome is distinct from f.ai_proposed_outcome) as ai_outcome_overridden,
           c.clause_number,
           c.classification,
@@ -431,9 +432,7 @@ begin
   )
   returning * into v_action;
 
-  update public.gap_assessment_findings
-  set status = 'remediated', updated_at = now()
-  where id = p_finding_id;
+  -- Keep the confirmed gap finding intact. Creating an action starts remediation; it does not mean the gap is remediated.
 
   insert into public.audit_events(
     actor_user_id, actor_type, action, entity_type, entity_id, module_key, after_state, metadata
