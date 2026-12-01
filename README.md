@@ -1,4 +1,4 @@
-# Noventra Compliance v0.10.0
+# Noventra Compliance v0.10.1
 
 AI-first compliance management in an iOS-style liquid-glass product shell. Powered by AI.
 
@@ -32,9 +32,10 @@ Browser (`index.html`) → Supabase Auth → Supabase RPCs (`auth.uid()` checked
 
 ## Status
 
-Role-based access (v0.10.0): each login sees only the screens, data and actions its role permits, enforced in the database. See `docs/TEST_USERS.md`. Phases 1–10 are connected in the canonical application. Phases 3–7 now use authenticated live-data RPCs and audited user actions instead of the archived sample workspaces. See `docs/BUILD_TRACKER.md`.
+v0.10.1 is a consolidation candidate for the Regulatory Library and Gap Assessment experience. Phases 3 and 4 are intentionally 🟡 pending independent assurance and live deployment verification of migration 021 and the updated n8n workflow exports. Phases 5 and 7 remain 🟡 under their existing acceptance gates. Phases 1, 2, 6, 8, 9 and 10 remain verified at their prior gates; Phase 12 remains in progress.
 
-New phases are on hold until the consolidation actions in `docs/ASSURANCE.md` are closed. Next planned: Phase 11 — Reporting, Management Information & Exports.
+See `docs/BUILD_TRACKER.md` and `docs/ASSURANCE.md` for the governing status. No new phase is advanced by this release.
+
 
 ## Versions
 
