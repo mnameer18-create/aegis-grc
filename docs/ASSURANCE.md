@@ -44,7 +44,9 @@ Last updated: 1 Dec 2026 21:55 MYT. Latest gate: **v0.10.0 (role-based access) â
 - Hardening: the 12 new permission wrappers had inherited anonymous EXECUTE from Supabase default privileges. They already rejected unauthenticated callers, but migration 020 removed the grant; 0 functions are now anonymously executable.
 - The live app (v0.10.0) is deployed; JavaScript syntax checked.
 
-**Not yet verified:** live sign-in per role in the browser. The first attempt (Operations Maker) returned "Invalid login credentials", so the owner needs to confirm that test user's password.
+**Live check (Operations Maker, 1 Dec 21:50):** signed in through the secure form. The dock showed only Reg Library, Remediation and Reminders; header showed "Operations Maker"; banner "Showing Operations only"; 1 Operations action; evidence upload offered only that action; "Request extension" visible, "Verify closure" hidden; Reg Library read-only (no upload, no review buttons). Other roles verified in the database test only.
+
+**Security note:** test accounts must use strong passwords, and leaked-password protection (A7) should be enabled before pilot.
 
 **Conditions:** G4 (two-user acceptance run, now using the role logins in `docs/TEST_USERS.md`) remains open.
 
