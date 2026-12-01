@@ -37,6 +37,6 @@ New phases are on hold until the consolidation actions in `docs/ASSURANCE.md` ar
 
 ## Versions
 
-Every release and rollback point is listed with its commit in `docs/ROLLBACK_POINTS.md` (v0.9.0 = Phase 10 build). All of them are part of `main`'s history.
+Every release and rollback point is listed with its commit in `docs/ROLLBACK_POINTS.md` (v0.9.1 = live Phase 3–7 consolidation). All of them are part of `main`'s history.
 
 Design baseline: the iOS-style direction (liquid-glass surfaces, soft gradients, floating dock, rounded sheets, subtle motion) is preserved unless explicitly approved otherwise.

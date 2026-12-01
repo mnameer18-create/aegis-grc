@@ -18,4 +18,5 @@ These replaced the former backup branches on 1 Dec 2026.
 | `noventra-pre-phase9-2026-11-30` | `f1a1659ce1` | 30 Nov 2026 08:45 | Update Noventra overview for Phase 8 completion |
 | `noventra-pre-phase10-2026-11-30` | `491e177aa1` | 30 Nov 2026 20:30 | Verify Phase 9 acceptance |
 | `v0.9.0` (Phase 10 complete) | `9837a468b5` | 30 Nov 2026 22:03 | Last commit of the former development branch `noventra-phase1-foundation` |
+| `v0.9.1` (Phases 3–7 live) | `a9e182c1d9` | 1 Dec 2026 | Native live Phase 3–7 workspaces with authenticated, audited actions |
 | `main-legacy-2026-11-29` | `2caa4624e5` | 29 Nov 2026 22:38 | Previous `main` line (v0.3/v0.4 publish commits) |
