@@ -21,3 +21,5 @@ These replaced the former backup branches on 1 Dec 2026.
 | `v0.9.1` (Phases 3–7 live) | `a9e182c1d9` | 1 Dec 2026 | Native live Phase 3–7 workspaces with authenticated, audited actions |
 | `main-legacy-2026-11-29` | `2caa4624e5` | 29 Nov 2026 22:38 | Previous `main` line (v0.3/v0.4 publish commits) |
 | `v0.10.0` (role-based access) | `6ba6c4a` | 1 Dec 2026 | Roles, permissions and Business Unit scoping (migrations 019–020) |
+
+| `v0.10.1-candidate` | `4ceb790a67` | 1 Dec 2026 | Reg Library / Gap Assessment cleanup candidate; migration 021 and updated n8n exports pending independent assurance/live deployment verification |
