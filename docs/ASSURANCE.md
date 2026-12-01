@@ -17,7 +17,7 @@ Last updated: 1 Dec 2026 21:30 MYT. Latest gate: **v0.9.1 (Phases 3–7 live) �
 | A1 | Revoke anon/public EXECUTE on 17 legacy RPCs | NOV-001 | Now | ✅ Done 30 Nov (migration 015) |
 | A2/A3 | Make the 17 workflow RPCs server-only (service_role) | NOV-001, NOV-003 | Now | ✅ Done 30 Nov (migration 016). Verified: anon 0/17, authenticated 0/17, service_role 17/17 |
 | A4 | Enforce append-only `audit_events` | NOV-002 | Before pilot | ✅ Done 30 Nov (migration 016). Verified: UPDATE rejected; 78 rows intact |
-| A6 | All schema changes as numbered migrations in the repo | NOV-004 | Now | ✅ In place. Repo represents all 51 live functions; rule in `DEVELOPMENT_RULES.md` |
+| A6 | All schema changes as numbered migrations in the repo | NOV-004 | Now | ✅ In place. Repo represents all 53 live functions (018 added 2 trigger functions); rule in `DEVELOPMENT_RULES.md` |
 | A13 | Serve the real app from GitHub Pages | NOV-013 | Now | ✅ `main` now holds v0.9 |
 | A15 | Single source of truth on `main`; backup branches replaced by `docs/ROLLBACK_POINTS.md` | NOV-014 | Now | ✅ Done 1 Dec |
 | A16 | Correct phase statuses | NOV-015 | Now | ✅ Tracker corrected (Phases 3–7 → 🟡) |
