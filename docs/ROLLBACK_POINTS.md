@@ -24,3 +24,5 @@ These replaced the former backup branches on 1 Dec 2026.
 
 | `v0.10.1-candidate` | `4ceb790a67` | 1 Dec 2026 | Reg Library / Gap Assessment cleanup candidate; migration 021 and updated n8n exports pending independent assurance/live deployment verification |
 | `v0.10.1` (Reg Library & Gap cleanup, gate passed with conditions) | `436032d` + this commit | 1 Dec 2026 | Migrations 021–022 applied; n8n AI Gap Assessment Engine and Secure Upload Intake republished (previous n8n versions kept in each workflow's version history) |
+
+| `v0.10.2-ready-for-assurance` | `773ecdd11d` | 1 Dec 2026 | H3: replaced nine Remediation/CET browser prompts with seven iOS-style in-app sheets; same RPCs and permissions; no backend changes; pending Claude assurance |
