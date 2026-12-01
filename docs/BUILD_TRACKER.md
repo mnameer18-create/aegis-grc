@@ -14,9 +14,9 @@ Phases 3–7 were corrected from ✅ to 🟡 after independent review, then cons
 | 2 Data model | ✅ (all 51 live functions represented in repo) | n/a | ✅ |
 | 3 Ingestion & library | ✅ backend/upload | v0.10.1 document-first library + verbatim clauses + S/G review submitted | 🟡 checker review |
 | 4 Gap assessment | ✅ backend/workflow | v0.10.1 clause-vs-internal comparison + AI/human verdict + finding assignment submitted | 🟡 checker review |
-| 5 Remediation & evidence | ✅ (workflow RPCs server-only since 30 Nov) | Live view ✅ · review/extension/closure built; maker-checker enforced (018); not yet run live | 🟡 (gate G4) |
+| 5 Remediation & evidence | ✅ (workflow RPCs server-only since 30 Nov) | v0.10.2 evidence review, extension request/decision and closure sheets ready for assurance; maker-checker preserved | 🟡 ready for assurance |
 | 6 Reminders & escalation | ✅ (daily schedule live) | Live queue, delivery outcomes and rules ✅ | ✅ |
-| 7 CET | ✅ (workflow RPCs server-only since 30 Nov) | Live view ✅ · test/review/complete built; reviewer independence enforced (018); not yet run live; create/map n8n-only | 🟡 (gate G4) |
+| 7 CET | ✅ (workflow RPCs server-only since 30 Nov) | v0.10.2 CET result, independent review and completion sheets ready for assurance; reviewer independence preserved | 🟡 ready for assurance |
 | 8 Builder | ✅ | ✅ | ✅ |
 | 9 Dashboard | ✅ | ✅ | ✅ |
 | 10 Intelligence | ✅ | ✅ | ✅ (regulatory corpus thin — 1 chunk) |
@@ -95,6 +95,7 @@ Audit events: "immutable" was a design statement until 30 Nov 2026; it is now en
 - [x] Date extension approval
 - [x] Verified closure
 - [x] Controlled Phase 5 lifecycle created action `94a214f9-eedb-4342-ae0e-8f328e6ac7ce`, approved one evidence item and one due-date extension, verified closure, and preserved six immutable audit events
+- [x] v0.10.2 Remediation sheets replace browser prompts for evidence review, extension request/decision and closure verification; ready for independent assurance, not marked complete
 
 ## Phase 6 — Reminder, Due Date & Escalation Engine ✅
 - [x] Upcoming-due reminders
@@ -115,6 +116,7 @@ Audit events: "immutable" was a design statement until 30 Nov 2026; it is now en
 - [x] Protected n8n workflow configured and published
 - [x] Controlled Phase 7 lifecycle mapped 4 requirements to 4 controls, tested and independently reviewed 4 items, approved 3 evidence records, calculated a 50% ineffective rating and automatically created 1 high-severity remediation action
 - [x] Verified latest database summary as approved with 1 Effective, 1 Partially Effective, 1 Ineffective and 1 Not Applicable result; verified 14 recent CET audit events across the two controlled executions
+- [x] v0.10.2 CET sheets replace browser prompts for test result, independent review and assessment completion; ready for independent assurance, not marked complete
 
 ## Phase 8 — Configurable Workflow & Form Builder ✅
 - [x] Workflow builder
@@ -178,8 +180,7 @@ Audit events: "immutable" was a design statement until 30 Nov 2026; it is now en
 - [ ] Performance/scaling review
 
 ## Current build position
-Phases 3 and 4 are intentionally 🟡 after the v0.10.1 Regulatory Library / Gap Assessment cleanup and remain so until independent checker review. Migration 021 adds document-first regulatory library access, audited S/G correction, AI-versus-human gap review and confirmed-gap remediation assignment. The secure-ingestion and gap-assessment workflow exports were tightened to preserve regulatory and internal source text without summarisation. Migration 021 and the updated workflow exports still require live deployment/verification before the checker may restore ✅. Phases 5 and 7 remain 🟡 under their existing acceptance gates. No new phase has been advanced.
-
+v0.10.2 H3 is ready for independent assurance. Remediation and CET browser prompts have been replaced by in-app iOS-style sheets while preserving the existing RPC contracts and role permissions. Database errors remain visible inside the active sheet, required rejection/closure/completion rationale is enforced client-side, and submit controls are disabled while requests run. No Supabase, migration, n8n, Regulatory Library or Gap Assessment changes were made in H3. Phases 5 and 7 remain 🟡 until Claude runs the assurance gate. Phases 3 and 4 retain their existing independent-assurance status; no new phase has been advanced.
 
 ## UI completion gate
 A phase is marked ✅ only when its backend/workflow capability, Noventra UI integration, end-to-end user flow and audit check are complete. Standalone phase pages are development workspaces only and must render inside the canonical Noventra shell before completion.
@@ -202,6 +203,7 @@ A phase is marked ✅ only when its backend/workflow capability, Noventra UI int
 - **Pre-Phase 10 rollback snapshot** — rollback point `noventra-pre-phase10-2026-11-30` (see [ROLLBACK_POINTS.md](ROLLBACK_POINTS.md)) preserves v0.8.0 before platform-wide Intelligence integration.
 - **Noventra v0.9.0** — adds governed cross-module Intelligence, authoritative BNM clause citations, draft recommendations, no-evidence handling and human review inside the existing iOS-style experience. Connected workflow, approval and audit acceptance are verified.
 - **Noventra v0.9.1** — replaces the static Phase 3–7 workspaces with native live-data views and authenticated, audited regulatory review, gap confirmation, evidence, extension, closure and CET actions while preserving the established iOS-style experience.
+- **Noventra v0.10.2 — H3 ready for assurance** — replaces all nine Remediation/CET browser prompts with seven iOS-style in-app sheets for evidence review, extension request/decision, closure verification, CET result, independent review and CET completion. Same RPC contracts and role gating retained; no backend changes. Status remains 🟡 pending Claude assurance.
 - Future UI changes must preserve this visual direction unless explicitly approved otherwise.
 
 - **v0.10.1 — Reg Library / Gap cleanup candidate** — document-first Regulatory Library, button/sheet uploads, exact clause presentation, reviewer-correctable audited S/G classification, test-data filter, side-by-side regulatory/internal Gap Assessment, AI-vs-human verdicts, rationale-required overrides, and confirmed-gap assignment to Business Units. Status remains 🟡 pending independent assurance and live migration/workflow verification.
