@@ -1,13 +1,13 @@
 # Noventra Development Assurance — Findings, Actions & Decisions
 
 Independent technical assurance of Noventra (GitHub, Supabase, n8n, live app).
-Last updated: 1 Dec 2026 21:55 MYT. Latest gate: **v0.10.0 (role-based access) — PASS WITH CONDITIONS.** v0.9.1 conditions G1–G3 closed (migration 018). New phases remain on hold until G4 and C2–C4 are closed.
+Last updated: 1 Dec 2026 23:30 MYT. Latest gate: **v0.10.1 (Reg Library & Gap Assessment cleanup) — PASS WITH CONDITIONS** (H1–H3). New phases remain on hold until G4 and C2–C4 are closed.
 
 ## Environment
 | Component | Identifier | Notes |
 |---|---|---|
 | GitHub | `mnameer18-create/aegis-grc` (public), `main` | GitHub Pages serves `main` |
-| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 37 tables, 75 functions, 1 Edge Function, 1 private bucket, 11 users (9 role-assigned test users) |
+| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 37 tables, 80 functions, 1 Edge Function, 1 private bucket, 11 users (9 role-assigned test users) |
 | n8n | `woolly-mediumblue-frog-03.hostingersite.com` | 7 Noventra, 3 AEGIS (legacy), 3 ReplyFlow (unrelated project) workflows |
 
 ## Actions
@@ -35,6 +35,19 @@ Last updated: 1 Dec 2026 21:55 MYT. Latest gate: **v0.10.0 (role-based access) �
 | A18 | Export the two unexported n8n workflows, or delete them (A8/A12) | NOV-019 | Later | Open |
 
 ## Gate log
+
+### 1 Dec 2026 — v0.10.1 "Reg Library & Gap Assessment cleanup" (ChatGPT commits fcb118a…9505c20, migration 021) — PASS WITH CONDITIONS
+
+**Verified:**
+- Migration 021 reviewed and applied by Claude as a Supabase migration ("reg_library_gap_cleanup"). All 5 new functions match the repository; 0 functions are anonymously executable.
+- Rolled-back role test: Operations Maker sees the library (read-only) but is denied gap and clause review; Admin is denied the library; Executive sees test documents only when asked and they are flagged; changing Shariah/General classification or marking not-applicable without a rationale is blocked, with a rationale it succeeds and writes 1 audit row; overriding the AI outcome without a rationale is blocked; remediation from a gap is created for the chosen Business Unit.
+- App v0.10.1: new review/finding/upload sheets are hidden by role (CSS gating); JavaScript syntax checked.
+- n8n exports: prompt-only changes (regulatory clause text kept verbatim and authoritative). Improvement.
+
+**Conditions:**
+- H1 (NOV-028, NOV-029): apply migration 022 (written by Claude, in the repo, **not yet applied**).
+- H2: import and publish the two updated n8n workflows (Secure Upload Intake, AI Gap Assessment Engine); until then the live n8n still runs the old prompts.
+- H3: 9 browser `prompt()` dialogs remain on Remediation/CET (NOV-025).
 
 ### 1 Dec 2026 — v0.10.0 "Role-based access" (commit 6ba6c4a, migrations 019–020) — PASS WITH CONDITIONS
 
@@ -104,6 +117,8 @@ Last updated: 1 Dec 2026 21:55 MYT. Latest gate: **v0.10.0 (role-based access) �
 | NOV-023 | Phase 5 and 7 user actions and the clause review were released without a live end-to-end run. | Medium | Open (G4) |
 | NOV-024 | Synthetic test records (NOVENTRA-TEST/WF-TEST/AI-TEST documents, Phase 6 "controlled action" items, CET controlled test) are shown alongside real BNM records in the live app. | Medium before pilot | Open (A5) |
 | NOV-026 | New functions in `public` inherit anonymous EXECUTE from Supabase default privileges; 12 wrappers from 019 were affected (no exposure: each rejected unauthenticated callers). | Low | ✅ Resolved (migration 020); rule added to `DEVELOPMENT_RULES.md` |
+| NOV-028 | `create_remediation_from_gap_v1` (021) sets priority but not severity, so every action from a gap is stored as severity "medium"; high/critical gaps are under-escalated in reminders and the dashboard. | Medium | Fix ready (migration 022, not applied) |
+| NOV-029 | Reg Library opens by default on "AEGIS Phase 3 Controlled Ingestion Test" (0 clauses), which the 021 test-data filter does not catch, so users land on an empty test document. Also: BNM-PD-2026 is titled "RMiT" — confirm the code/title. | Low | Fix ready (migration 022, not applied); title to confirm |
 | NOV-025 | CET assessment creation and control mapping are not available in the app (n8n only). Review comments are collected through browser `prompt()` dialogs. | Observation | Open |
 
 ## Verification evidence (30 Nov – 1 Dec 2026)
@@ -128,3 +143,4 @@ Last updated: 1 Dec 2026 21:55 MYT. Latest gate: **v0.10.0 (role-based access) �
 | 1 Dec 2026 | Legacy accounts `test@compliance.com` and `phase10.qa…` left without a role | Claude |
 | 1 Dec 2026 | Clause applicability and gap-finding review stay single-step (Compliance Executive, Manager or Head of Compliance). Two-step Executive → Manager approval deferred; revisit before pilot | Owner |
 | 1 Dec 2026 | Phase 3–7 user actions moved to authenticated browser RPC wrappers that derive the actor from `auth.uid()`; workflow-only RPCs remain service-role only | ChatGPT |
+| 1 Dec 2026 | Migration 021 (ChatGPT) reviewed and applied by Claude; 022 prepared for two defects found in review | Claude |
