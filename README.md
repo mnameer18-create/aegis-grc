@@ -10,7 +10,7 @@ AI-first compliance management in an iOS-style liquid-glass product shell. Power
 |---|---|
 | `index.html` | The canonical Noventra application (single page) |
 | `modules/` | Workspaces embedded by `index.html` (Requirements Library, Gap Assessment, Remediation & Evidence, Reminders) |
-| `supabase/migrations/` | Ordered database schema and functions, `001`–`019` |
+| `supabase/migrations/` | Ordered database schema and functions, `001`–`020` |
 | `supabase/functions/` | Edge Function source |
 | `n8n/workflows/` | n8n workflow exports (no secrets) |
 | `docs/BUILD_TRACKER.md` | Master build tracker with verified phase status |

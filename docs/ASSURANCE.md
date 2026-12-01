@@ -1,13 +1,13 @@
 # Noventra Development Assurance — Findings, Actions & Decisions
 
 Independent technical assurance of Noventra (GitHub, Supabase, n8n, live app).
-Last updated: 1 Dec 2026 21:30 MYT. Latest gate: **v0.9.1 (Phases 3–7 live) — PASS WITH CONDITIONS.** G1–G3 closed by migration 018. New phases remain on hold until G4 and C2–C4 are closed.
+Last updated: 1 Dec 2026 21:55 MYT. Latest gate: **v0.10.0 (role-based access) — PASS WITH CONDITIONS.** v0.9.1 conditions G1–G3 closed (migration 018). New phases remain on hold until G4 and C2–C4 are closed.
 
 ## Environment
 | Component | Identifier | Notes |
 |---|---|---|
 | GitHub | `mnameer18-create/aegis-grc` (public), `main` | GitHub Pages serves `main` |
-| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 34 tables, 53 functions, 1 Edge Function, 1 private bucket, 2 users |
+| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 36 tables, 84 functions, 1 Edge Function, 1 private bucket, 11 users (9 role-assigned test users) |
 | n8n | `woolly-mediumblue-frog-03.hostingersite.com` | 7 Noventra, 3 AEGIS (legacy), 3 ReplyFlow (unrelated project) workflows |
 
 ## Actions
@@ -35,6 +35,19 @@ Last updated: 1 Dec 2026 21:30 MYT. Latest gate: **v0.9.1 (Phases 3–7 live) �
 | A18 | Export the two unexported n8n workflows, or delete them (A8/A12) | NOV-019 | Later | Open |
 
 ## Gate log
+
+### 1 Dec 2026 — v0.10.0 "Role-based access" (commit 6ba6c4a, migrations 019–020) — PASS WITH CONDITIONS
+
+**Verified:**
+- Migration 019 applied as a Supabase migration; all 31 new or replaced functions match the repository.
+- A rolled-back test impersonated all 11 accounts. Each role received exactly its screens; Business Unit users saw only their own unit's action (1 each) and no gap or CET data; BU Heads could not act; makers could request extensions only for their own unit; only Manager and Head of Compliance could verify closure; only the Admin could list users; accounts without a role were denied everywhere.
+- Hardening: the 12 new permission wrappers had inherited anonymous EXECUTE from Supabase default privileges. They already rejected unauthenticated callers, but migration 020 removed the grant; 0 functions are now anonymously executable.
+- The live app (v0.10.0) is deployed; JavaScript syntax checked.
+
+**Not yet verified:** live sign-in per role in the browser. The first attempt (Operations Maker) returned "Invalid login credentials", so the owner needs to confirm that test user's password.
+
+**Conditions:** G4 (two-user acceptance run, now using the role logins in `docs/TEST_USERS.md`) remains open.
+
 
 ### 1 Dec 2026 — v0.9.1 "Release live Phase 3–7 workspaces" (commits a9e182c, 95a62fc, 8314067) — PASS WITH CONDITIONS
 
@@ -88,6 +101,7 @@ Last updated: 1 Dec 2026 21:30 MYT. Latest gate: **v0.9.1 (Phases 3–7 live) �
 | NOV-022 | The AI-proposed gap outcome is overwritten when a reviewer confirms. AI-vs-human overrides cannot be reconstructed. | Medium | ✅ Resolved 1 Dec (migration 018): `ai_proposed_outcome` column, captured on creation and immutable. 5 findings backfilled; 3 confirmed earlier are NULL (not recoverable) |
 | NOV-023 | Phase 5 and 7 user actions and the clause review were released without a live end-to-end run. | Medium | Open (G4) |
 | NOV-024 | Synthetic test records (NOVENTRA-TEST/WF-TEST/AI-TEST documents, Phase 6 "controlled action" items, CET controlled test) are shown alongside real BNM records in the live app. | Medium before pilot | Open (A5) |
+| NOV-026 | New functions in `public` inherit anonymous EXECUTE from Supabase default privileges; 12 wrappers from 019 were affected (no exposure: each rejected unauthenticated callers). | Low | ✅ Resolved (migration 020); rule added to `DEVELOPMENT_RULES.md` |
 | NOV-025 | CET assessment creation and control mapping are not available in the app (n8n only). Review comments are collected through browser `prompt()` dialogs. | Observation | Open |
 
 ## Verification evidence (30 Nov – 1 Dec 2026)
@@ -108,4 +122,6 @@ Last updated: 1 Dec 2026 21:30 MYT. Latest gate: **v0.9.1 (Phases 3–7 live) �
 | 1 Dec 2026 | Development branch merged into `main` without rewriting history; backup branches replaced by commit-referenced rollback points (tag push not permitted from this session) | Claude |
 | 1 Dec 2026 | v0.9.1 gate: PASS WITH CONDITIONS (G1–G4) | Claude |
 | 1 Dec 2026 | G1–G3 fixed by Claude (owner approved) as migration 018, using table triggers so the rules apply whether a change comes from the app or n8n | Owner / Claude |
+| 1 Dec 2026 | Role model approved by owner: Admin (no business decisions), Head of Compliance (backup approver), Manager (approver), 2 Executives (reviewer/tester), Head and Maker for Operations and Customer Care. Implemented as migration 019 + v0.10.0 by Claude | Owner / Claude |
+| 1 Dec 2026 | Legacy accounts `test@compliance.com` and `phase10.qa…` left without a role | Claude |
 | 1 Dec 2026 | Phase 3–7 user actions moved to authenticated browser RPC wrappers that derive the actor from `auth.uid()`; workflow-only RPCs remain service-role only | ChatGPT |
