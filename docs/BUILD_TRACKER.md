@@ -2,7 +2,7 @@
 
 Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Blocked
 
-## Independent verification — 30 Nov 2026
+## Independent verification — 30 Nov 2026 (updated 1 Dec, gate v0.9.1: PASS WITH CONDITIONS — see ASSURANCE.md)
 
 Verified by the Noventra technical assurance review against the live Supabase project, n8n instance and this repository. Full findings: [`docs/ASSURANCE.md`](ASSURANCE.md).
 
@@ -12,11 +12,11 @@ Phases 3–7 were corrected from ✅ to 🟡 after independent review, then cons
 |---|---|---|---|
 | 1 Foundation | ✅ | ✅ | ✅ |
 | 2 Data model | ✅ (all 51 live functions represented in repo) | n/a | ✅ |
-| 3 Ingestion & library | ✅ (5 documents, 14 clauses, **1** RAG chunk) | Live library, search/filter, applicability and review ✅ | ✅ |
+| 3 Ingestion & library | ✅ (6 documents, 43 clauses, **1** RAG chunk) | Live library, search/filter, applicability and review ✅ | ✅ |
 | 4 Gap assessment | ✅ | Live findings and reviewer confirmation ✅ | ✅ |
-| 5 Remediation & evidence | ✅ (workflow RPCs server-only since 30 Nov) | Live evidence review, extensions and closure ✅ | ✅ |
+| 5 Remediation & evidence | ✅ (workflow RPCs server-only since 30 Nov) | Live view ✅ · review/extension/closure actions built, not yet run live | 🟡 (gate G1, G4) |
 | 6 Reminders & escalation | ✅ (daily schedule live) | Live queue, delivery outcomes and rules ✅ | ✅ |
-| 7 CET | ✅ (workflow RPCs server-only since 30 Nov) | Live testing, independent review, completion and linked remediation ✅ | ✅ |
+| 7 CET | ✅ (workflow RPCs server-only since 30 Nov) | Live view ✅ · test/review/complete built, not yet run live; reviewer independence not enforced; create/map n8n-only | 🟡 (gate G1, G4) |
 | 8 Builder | ✅ | ✅ | ✅ |
 | 9 Dashboard | ✅ | ✅ | ✅ |
 | 10 Intelligence | ✅ | ✅ | ✅ (regulatory corpus thin — 1 chunk) |
@@ -84,7 +84,7 @@ Audit events: "immutable" was a design statement until 30 Nov 2026; it is now en
 - [x] Assessment summary and history
 - [x] Controlled Phase 4 test compared 8 BNM clauses with 4 internal-policy sections, stored 8 findings, and verified reviewer confirmation plus pending-review history
 
-## Phase 5 — Action, Remediation & Evidence Management ✅
+## Phase 5 — Action, Remediation & Evidence Management 🟡
 - [x] Convert gaps to actions
 - [x] Assign Business Unit, owner, severity and due date
 - [x] Evidence upload/submission
@@ -105,7 +105,7 @@ Audit events: "immutable" was a design statement until 30 Nov 2026; it is now en
 - [x] Audit reminder events
 - [x] Controlled Phase 6 test sent 13 reminders across two cycles with zero failures, including owner, BU, Compliance and management routing; preserved 39 delivery events and 26 immutable audit events
 
-## Phase 7 — Regulatory CET / Control Effectiveness Testing ✅
+## Phase 7 — Regulatory CET / Control Effectiveness Testing 🟡
 - [x] Regulatory requirement → control mapping
 - [x] Test frequency / methodology / evidence
 - [x] Tester and independent reviewer

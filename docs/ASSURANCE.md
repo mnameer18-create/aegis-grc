@@ -1,7 +1,7 @@
 # Noventra Development Assurance — Findings, Actions & Decisions
 
 Independent technical assurance of Noventra (GitHub, Supabase, n8n, live app).
-Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until consolidation actions C1–C4 are closed.
+Last updated: 1 Dec 2026 21:30 MYT. Latest gate: **v0.9.1 (Phases 3–7 live) — PASS WITH CONDITIONS.** New phases remain on hold until G1–G4 and C2–C4 are closed.
 
 ## Environment
 | Component | Identifier | Notes |
@@ -34,6 +34,28 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 | A17 | Pin supabase-js to an exact version with an SRI hash | NOV-017 | Before pilot | Open |
 | A18 | Export the two unexported n8n workflows, or delete them (A8/A12) | NOV-019 | Later | Open |
 
+## Gate log
+
+### 1 Dec 2026 — v0.9.1 "Release live Phase 3–7 workspaces" (commits a9e182c, 95a62fc, 8314067) — PASS WITH CONDITIONS
+
+**Verified:**
+- Migration 017 matches the live database exactly (all 10 new functions). Browser-callable wrappers take the actor from `auth.uid()`; no anon access; workflow RPCs remain service-role only. The security advisor shows no new issues.
+- The live app (GitHub Pages, v0.9.1) loads real data for Phases 3–7: 43 clauses from 6 documents, 6 remediation actions, and a CET assessment with 4 reviewed tests. Closure is correctly disabled when no approved evidence exists.
+- Exercised live today: a secure document upload (BNM Beneficial Ownership guidance ingested, 8 clauses), 2 gap-finding confirmations and dashboard saves.
+
+**Not yet exercised live:** clause applicability review, evidence review, extension request and approval, verified closure, CET result, CET review and CET completion. These are implemented but not tested.
+
+**Conditions (before Phase 11 starts):**
+
+| # | Condition | Finding |
+|---|---|---|
+| G1 | Enforce maker-checker in the database: CET reviewer ≠ tester; extension approver ≠ requester; evidence reviewer ≠ submitter | NOV-020 |
+| G2 | Record `actor_user_id` (and the prior outcome as `before_state`) in the gap-finding review audit event | NOV-021 |
+| G3 | Preserve the AI-proposed gap outcome separately from the reviewer's final outcome | NOV-022 |
+| G4 | Run a two-user acceptance test of every Phase 3–7 action listed above, and record the evidence in the tracker | NOV-023 |
+
+**Process notes:** migration 017 was applied outside Supabase's migration history (SQL editor), contrary to `DEVELOPMENT_RULES.md` §2; the function bodies match, so there is no drift. Phases were marked ✅ before the gate review.
+
 ## Findings
 
 | ID | Finding | Severity | Status |
@@ -57,6 +79,12 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 | NOV-017 | supabase-js loaded as floating `@2` without an integrity hash. | Low | Open |
 | NOV-018 | Regulatory RAG corpus holds 1 chunk, so Phase 10 citations have almost nothing to retrieve from. | Medium | Open (C4) |
 | NOV-019 | Two live n8n workflows have no export in the repo. | Low | Open |
+| NOV-020 | No segregation of duties: one user can record a CET test and also perform the "independent" review, request and approve their own extension, and submit and approve their own evidence. The tracker claims independent review. | Medium now / **High before pilot** | Open (G1) |
+| NOV-021 | `review_gap_assessment_finding_v1` writes its audit event without `actor_user_id` or `before_state`. The reviewer is stored on the finding, but the audit trail cannot show who decided or what changed. Both reviews today have a null actor. | Medium | Open (G2) |
+| NOV-022 | The AI-proposed gap outcome is overwritten when a reviewer confirms. AI-vs-human overrides cannot be reconstructed. | Medium | Probable; open (G3) |
+| NOV-023 | Phase 5 and 7 user actions and the clause review were released without a live end-to-end run. | Medium | Open (G4) |
+| NOV-024 | Synthetic test records (NOVENTRA-TEST/WF-TEST/AI-TEST documents, Phase 6 "controlled action" items, CET controlled test) are shown alongside real BNM records in the live app. | Medium before pilot | Open (A5) |
+| NOV-025 | CET assessment creation and control mapping are not available in the app (n8n only). Review comments are collected through browser `prompt()` dialogs. | Observation | Open |
 
 ## Verification evidence (30 Nov – 1 Dec 2026)
 - Supabase security advisor: the "anon can execute SECURITY DEFINER" lint is cleared. Remaining advisories: RLS-enabled-no-policy (intended: RPC-only access), authenticated SECURITY DEFINER functions (Phase 3 upload and 8–10 RPCs, which check `auth.uid()`), leaked-password protection (A7).
@@ -74,4 +102,5 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 | 30 Nov 2026 | Claude given full rights to consolidate the repo and apply fixes without per-change approval | Owner |
 | 30 Nov 2026 | A2/A3 implemented as server-only grants instead of rewriting functions (no caller in the app; zero breakage) | Claude |
 | 1 Dec 2026 | Development branch merged into `main` without rewriting history; backup branches replaced by commit-referenced rollback points (tag push not permitted from this session) | Claude |
+| 1 Dec 2026 | v0.9.1 gate: PASS WITH CONDITIONS (G1–G4) | Claude |
 | 1 Dec 2026 | Phase 3–7 user actions moved to authenticated browser RPC wrappers that derive the actor from `auth.uid()`; workflow-only RPCs remain service-role only | ChatGPT |
