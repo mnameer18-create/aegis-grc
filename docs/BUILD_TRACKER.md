@@ -12,8 +12,8 @@ Phases 3–7 were corrected from ✅ to 🟡 after independent review, then cons
 |---|---|---|---|
 | 1 Foundation | ✅ | ✅ | ✅ |
 | 2 Data model | ✅ (all 51 live functions represented in repo) | n/a | ✅ |
-| 3 Ingestion & library | ✅ (6 documents, 43 clauses, **1** RAG chunk) | Live library, search/filter, applicability and review ✅ | ✅ |
-| 4 Gap assessment | ✅ | Live findings and reviewer confirmation ✅ | ✅ |
+| 3 Ingestion & library | ✅ backend/upload | v0.10.1 document-first library + verbatim clauses + S/G review submitted | 🟡 checker review |
+| 4 Gap assessment | ✅ backend/workflow | v0.10.1 clause-vs-internal comparison + AI/human verdict + finding assignment submitted | 🟡 checker review |
 | 5 Remediation & evidence | ✅ (workflow RPCs server-only since 30 Nov) | Live view ✅ · review/extension/closure built; maker-checker enforced (018); not yet run live | 🟡 (gate G4) |
 | 6 Reminders & escalation | ✅ (daily schedule live) | Live queue, delivery outcomes and rules ✅ | ✅ |
 | 7 CET | ✅ (workflow RPCs server-only since 30 Nov) | Live view ✅ · test/review/complete built; reviewer independence enforced (018); not yet run live; create/map n8n-only | 🟡 (gate G4) |
@@ -51,7 +51,7 @@ Audit events: "immutable" was a design statement until 30 Nov 2026; it is now en
 - [x] Reminder / escalation rule definitions (migration prepared)
 - [x] Apply and verify Phase 2 completion migration in Supabase
 
-## Phase 3 — Regulatory Document Ingestion & Requirements Library ✅
+## Phase 3 — Regulatory Document Ingestion & Requirements Library 🟡
 - [x] Controlled clause-ingestion RPC
 - [x] Version/checksum duplicate protection
 - [x] Page/section/source traceability contract
@@ -72,7 +72,7 @@ Audit events: "immutable" was a design statement until 30 Nov 2026; it is now en
 - [x] Filters for S/G, applicability and review status
 - [x] Compliance applicability confirmation UI
 
-## Phase 4 — AI Gap Assessment Engine ✅
+## Phase 4 — AI Gap Assessment Engine 🟡
 - [x] Upload/select internal Policy, SOP/OSOPM and Process documents
 - [x] User-facing internal document upload UI added
 - [x] Connect internal document upload UI to secure storage/extraction workflow
@@ -178,7 +178,8 @@ Audit events: "immutable" was a design statement until 30 Nov 2026; it is now en
 - [ ] Performance/scaling review
 
 ## Current build position
-Phases 1–10 are complete. Noventra Intelligence is published and verified across the regulatory, gap, remediation, evidence, CET, workflow and dashboard contexts, with authoritative citations, safe no-evidence handling, human approval and immutable audit evidence. Phase 11 — Reporting, Management Information & Exports — is next.
+Phases 3 and 4 are intentionally 🟡 after the v0.10.1 Regulatory Library / Gap Assessment cleanup and remain so until independent checker review. Migration 021 adds document-first regulatory library access, audited S/G correction, AI-versus-human gap review and confirmed-gap remediation assignment. The secure-ingestion and gap-assessment workflow exports were tightened to preserve regulatory and internal source text without summarisation. Migration 021 and the updated workflow exports still require live deployment/verification before the checker may restore ✅. Phases 5 and 7 remain 🟡 under their existing acceptance gates. No new phase has been advanced.
+
 
 ## UI completion gate
 A phase is marked ✅ only when its backend/workflow capability, Noventra UI integration, end-to-end user flow and audit check are complete. Standalone phase pages are development workspaces only and must render inside the canonical Noventra shell before completion.
@@ -202,3 +203,5 @@ A phase is marked ✅ only when its backend/workflow capability, Noventra UI int
 - **Noventra v0.9.0** — adds governed cross-module Intelligence, authoritative BNM clause citations, draft recommendations, no-evidence handling and human review inside the existing iOS-style experience. Connected workflow, approval and audit acceptance are verified.
 - **Noventra v0.9.1** — replaces the static Phase 3–7 workspaces with native live-data views and authenticated, audited regulatory review, gap confirmation, evidence, extension, closure and CET actions while preserving the established iOS-style experience.
 - Future UI changes must preserve this visual direction unless explicitly approved otherwise.
+
+- **v0.10.1 — Reg Library / Gap cleanup candidate** — document-first Regulatory Library, button/sheet uploads, exact clause presentation, reviewer-correctable audited S/G classification, test-data filter, side-by-side regulatory/internal Gap Assessment, AI-vs-human verdicts, rationale-required overrides, and confirmed-gap assignment to Business Units. Status remains 🟡 pending independent assurance and live migration/workflow verification.
