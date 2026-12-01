@@ -156,7 +156,12 @@ Audit events: "immutable" was a design statement until 30 Nov 2026; it is now en
 - [ ] Excel/PDF export
 - [ ] Management packs and scheduled reporting
 
-## Phase 12 — Roles, Permissions & Audit Trail ⬜
+## Phase 12 — Roles, Permissions & Audit Trail 🟡
+- [x] Admin / Head of Compliance / Compliance Manager / Compliance Executive / BU Head / BU Maker roles (migration 019, v0.10.0)
+- [x] Page and action access per role, enforced in the database and reflected in the UI
+- [x] Business Unit data scoping for BU roles
+- [x] Maker-checker on evidence, extensions and CET (migration 018)
+- [x] Audited role administration (Admin → Users)
 - [ ] Compliance / Reviewer / Manager / Head / BU / Admin roles
 - [ ] Page and record-level access
 - [ ] RLS by role

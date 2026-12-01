@@ -10,7 +10,7 @@ These rules apply to every change, whoever makes it (ChatGPT, Claude or a person
 ## 2. Every change is complete in one commit set
 A phase or fix is delivered with all of its parts together:
 - UI changes in `index.html` or `modules/`
-- Database changes as a new numbered file in `supabase/migrations/` (next number: `019`), applied as a Supabase migration, never through the SQL editor alone
+- Database changes as a new numbered file in `supabase/migrations/` (next number: `020`), applied as a Supabase migration, never through the SQL editor alone
 - Updated n8n exports in `n8n/workflows/` for any workflow changed in n8n
 - Status updated in `docs/BUILD_TRACKER.md`
 
@@ -22,6 +22,7 @@ A phase or fix is delivered with all of its parts together:
 - Never write to, update or delete from `audit_events` outside an insert in a controlled function. It is append-only.
 - No secrets in the repository or browser code. Only the Supabase publishable key may appear.
 - Test and seed functions must not be callable by browser roles.
+- Every new browser-callable RPC must start with `perform public.require_app_permission(...)`, and Business Unit data must be scoped with `require_action_in_scope` or an equivalent filter. Add new permissions to `role_permissions` in the same migration and gate the matching button with a `body:not(.can-<permission>)` rule in `index.html`.
 - Maker-checker is enforced by database triggers (migration 018). Never bypass them; any new review step must record both the maker and the reviewer.
 
 ## 4. Definition of done

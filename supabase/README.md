@@ -3,7 +3,7 @@
 Project: `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`, region ap-northeast-1). This is currently the only environment.
 
 ## migrations/
-Ordered SQL files `001`–`018`. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
+Ordered SQL files `001`–`019`. Migration 019 renamed several original functions to `*_core_v1` (bodies unchanged, see 010–013/017) and placed permission-checking wrappers under the original names. Files 001–013 were written phase by phase; 014 reconciles two functions with the live database; 015–016 are the assurance security fixes of 30 Nov 2026.
 
 Drift check (30 Nov 2026): all 41 public functions in the live database match these files exactly (whitespace-normalised).
 
@@ -14,7 +14,7 @@ Before 30 Nov 2026 the SQL was applied manually through the SQL editor, so the d
 
 ## Access model
 - All business tables: RLS enabled, no policies (browser cannot read or write tables directly).
-- Browser access is only through `SECURITY DEFINER` RPCs that check `auth.uid()` (Phases 3 upload, 8, 9, 10).
+- Browser access is only through `SECURITY DEFINER` RPCs. Each checks the caller's role permission (`require_app_permission`, migration 019); Business Unit roles are limited to their own unit.
 - Workflow RPCs (Phases 3–7) are server-only: callable with the service role key from n8n.
 - `audit_events` is append-only (UPDATE/DELETE/TRUNCATE blocked by trigger).
 - Maker-checker: triggers block a reviewer from approving their own CET test, CET evidence, remediation evidence or extension request (018).
