@@ -17,3 +17,6 @@ Exports of the Noventra workflows running on the Hostinger n8n instance. Credent
 Not exported yet (live only): `AEGIS | Compliance AI Assistant v0.1 | Protected Test` (legacy Phase 2 path, called by the `aegis-ai` Edge Function) and `AEGIS | Temporary protected webhook probe` (leftover test). See `docs/ASSURANCE.md`.
 
 **Rule:** whenever a workflow changes in n8n, re-export it here in the same commit as any related SQL change.
+
+## v0.10.1 cleanup candidate
+The committed exports for `Noventra_Secure_Upload_Intake_v1.json` and `Noventra_AI_Gap_Assessment_Engine_v1.json` now require verbatim regulatory/source evidence handling and explicit-source S/G classification. These repository exports must be imported/published to the live n8n instance and re-tested before independent assurance can PASS the cleanup.
