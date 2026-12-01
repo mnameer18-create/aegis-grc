@@ -7,7 +7,7 @@ Last updated: 1 Dec 2026 21:55 MYT. Latest gate: **v0.10.0 (role-based access) â
 | Component | Identifier | Notes |
 |---|---|---|
 | GitHub | `mnameer18-create/aegis-grc` (public), `main` | GitHub Pages serves `main` |
-| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 36 tables, 84 functions, 1 Edge Function, 1 private bucket, 11 users (9 role-assigned test users) |
+| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 37 tables, 75 functions, 1 Edge Function, 1 private bucket, 11 users (9 role-assigned test users) |
 | n8n | `woolly-mediumblue-frog-03.hostingersite.com` | 7 Noventra, 3 AEGIS (legacy), 3 ReplyFlow (unrelated project) workflows |
 
 ## Actions
