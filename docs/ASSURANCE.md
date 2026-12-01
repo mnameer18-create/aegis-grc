@@ -126,4 +126,5 @@ Last updated: 1 Dec 2026 21:55 MYT. Latest gate: **v0.10.0 (role-based access) �
 | 1 Dec 2026 | G1–G3 fixed by Claude (owner approved) as migration 018, using table triggers so the rules apply whether a change comes from the app or n8n | Owner / Claude |
 | 1 Dec 2026 | Role model approved by owner: Admin (no business decisions), Head of Compliance (backup approver), Manager (approver), 2 Executives (reviewer/tester), Head and Maker for Operations and Customer Care. Implemented as migration 019 + v0.10.0 by Claude | Owner / Claude |
 | 1 Dec 2026 | Legacy accounts `test@compliance.com` and `phase10.qa…` left without a role | Claude |
+| 1 Dec 2026 | Clause applicability and gap-finding review stay single-step (Compliance Executive, Manager or Head of Compliance). Two-step Executive → Manager approval deferred; revisit before pilot | Owner |
 | 1 Dec 2026 | Phase 3–7 user actions moved to authenticated browser RPC wrappers that derive the actor from `auth.uid()`; workflow-only RPCs remain service-role only | ChatGPT |
