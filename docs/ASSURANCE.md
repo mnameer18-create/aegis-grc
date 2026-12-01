@@ -1,7 +1,7 @@
 # Noventra Development Assurance — Findings, Actions & Decisions
 
 Independent technical assurance of Noventra (GitHub, Supabase, n8n, live app).
-Last updated: 1 Dec 2026 23:30 MYT. Latest gate: **v0.10.1 (Reg Library & Gap Assessment cleanup) — PASS WITH CONDITIONS** (H1–H3). New phases remain on hold until G4 and C2–C4 are closed.
+Last updated: 1 Dec 2026 23:15 MYT. Latest gate: **v0.10.1 (Reg Library & Gap Assessment cleanup) — PASS WITH CONDITIONS** (H1–H2 closed; H3 open). New phases remain on hold until G4 and C2–C4 are closed.
 
 ## Environment
 | Component | Identifier | Notes |
@@ -45,9 +45,10 @@ Last updated: 1 Dec 2026 23:30 MYT. Latest gate: **v0.10.1 (Reg Library & Gap As
 - n8n exports: prompt-only changes (regulatory clause text kept verbatim and authoritative). Improvement.
 
 **Conditions:**
-- H1 (NOV-028, NOV-029): apply migration 022 (written by Claude, in the repo, **not yet applied**).
-- H2: import and publish the two updated n8n workflows (Secure Upload Intake, AI Gap Assessment Engine); until then the live n8n still runs the old prompts.
-- H3: 9 browser `prompt()` dialogs remain on Remediation/CET (NOV-025).
+- H1 (NOV-028, NOV-029): ✅ Migration 022 applied by Claude (owner approved, "checker_fixes_021"). Rolled-back test as Head of Compliance: Reg Library opens on RMiT (BNM-PD-2026), test documents hidden; remediation created with priority "critical" is stored with severity "critical".
+- H2: ✅ Live n8n updated by Claude (owner approved), editing only the changed nodes in the existing workflows so credentials and webhook URLs are unchanged. Each live node was confirmed identical to the old export before the change and to the repo export after it. Published versions: AI Gap Assessment Engine "v0.10.1 verbatim-clause prompt" (1 node, repo 7972995); Secure Upload Intake "v0.10.1 verbatim BNM clause extraction" (3 nodes, repo 3ee984c). Rollback: the previous published version in each workflow's history. Not yet exercised end-to-end (needs a real upload; include in G4).
+- H3: Open — 9 browser `prompt()` dialogs remain on Remediation/CET (NOV-025).
+- Note: Prepare Internal Gap Request no longer defaults to the BO guidance; a request without a selected regulatory document is now rejected by the gap engine (400) instead of being assessed against the wrong document. The app always sends the selected document.
 
 ### 1 Dec 2026 — v0.10.0 "Role-based access" (commit 6ba6c4a, migrations 019–020) — PASS WITH CONDITIONS
 
@@ -117,8 +118,8 @@ Last updated: 1 Dec 2026 23:30 MYT. Latest gate: **v0.10.1 (Reg Library & Gap As
 | NOV-023 | Phase 5 and 7 user actions and the clause review were released without a live end-to-end run. | Medium | Open (G4) |
 | NOV-024 | Synthetic test records (NOVENTRA-TEST/WF-TEST/AI-TEST documents, Phase 6 "controlled action" items, CET controlled test) are shown alongside real BNM records in the live app. | Medium before pilot | Open (A5) |
 | NOV-026 | New functions in `public` inherit anonymous EXECUTE from Supabase default privileges; 12 wrappers from 019 were affected (no exposure: each rejected unauthenticated callers). | Low | ✅ Resolved (migration 020); rule added to `DEVELOPMENT_RULES.md` |
-| NOV-028 | `create_remediation_from_gap_v1` (021) sets priority but not severity, so every action from a gap is stored as severity "medium"; high/critical gaps are under-escalated in reminders and the dashboard. | Medium | Fix ready (migration 022, not applied) |
-| NOV-029 | Reg Library opens by default on "AEGIS Phase 3 Controlled Ingestion Test" (0 clauses), which the 021 test-data filter does not catch, so users land on an empty test document. Also: BNM-PD-2026 is titled "RMiT" — confirm the code/title. | Low | Fix ready (migration 022, not applied); title to confirm |
+| NOV-028 | `create_remediation_from_gap_v1` (021) sets priority but not severity, so every action from a gap is stored as severity "medium"; high/critical gaps are under-escalated in reminders and the dashboard. | Medium | ✅ Resolved (migration 022) |
+| NOV-029 | Reg Library opens by default on "AEGIS Phase 3 Controlled Ingestion Test" (0 clauses), which the 021 test-data filter does not catch, so users land on an empty test document. BNM-PD-2026 / "RMiT" title confirmed correct by owner. | Low | ✅ Resolved (migration 022) |
 | NOV-025 | CET assessment creation and control mapping are not available in the app (n8n only). Review comments are collected through browser `prompt()` dialogs. | Observation | Open |
 
 ## Verification evidence (30 Nov – 1 Dec 2026)
@@ -144,3 +145,4 @@ Last updated: 1 Dec 2026 23:30 MYT. Latest gate: **v0.10.1 (Reg Library & Gap As
 | 1 Dec 2026 | Clause applicability and gap-finding review stay single-step (Compliance Executive, Manager or Head of Compliance). Two-step Executive → Manager approval deferred; revisit before pilot | Owner |
 | 1 Dec 2026 | Phase 3–7 user actions moved to authenticated browser RPC wrappers that derive the actor from `auth.uid()`; workflow-only RPCs remain service-role only | ChatGPT |
 | 1 Dec 2026 | Migration 021 (ChatGPT) reviewed and applied by Claude; 022 prepared for two defects found in review | Claude |
+| 1 Dec 2026 | Migration 022 applied and the two n8n workflows updated in place (changed nodes only) by Claude with owner approval; BNM-PD-2026 "RMiT" confirmed correct | Owner / Claude |
