@@ -7,7 +7,7 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 | Component | Identifier | Notes |
 |---|---|---|
 | GitHub | `mnameer18-create/aegis-grc` (public), `main` | GitHub Pages serves `main` |
-| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 34 tables, 41 functions, 1 Edge Function, 1 private bucket, 2 users |
+| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 34 tables, 51 functions, 1 Edge Function, 1 private bucket, 2 users |
 | n8n | `woolly-mediumblue-frog-03.hostingersite.com` | 7 Noventra, 3 AEGIS (legacy), 3 ReplyFlow (unrelated project) workflows |
 
 ## Actions
@@ -17,11 +17,11 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 | A1 | Revoke anon/public EXECUTE on 17 legacy RPCs | NOV-001 | Now | ✅ Done 30 Nov (migration 015) |
 | A2/A3 | Make the 17 workflow RPCs server-only (service_role) | NOV-001, NOV-003 | Now | ✅ Done 30 Nov (migration 016). Verified: anon 0/17, authenticated 0/17, service_role 17/17 |
 | A4 | Enforce append-only `audit_events` | NOV-002 | Before pilot | ✅ Done 30 Nov (migration 016). Verified: UPDATE rejected; 78 rows intact |
-| A6 | All schema changes as numbered migrations in the repo | NOV-004 | Now | ✅ In place. Repo matches all 41 live functions; rule in `DEVELOPMENT_RULES.md` |
+| A6 | All schema changes as numbered migrations in the repo | NOV-004 | Now | ✅ In place. Repo represents all 51 live functions; rule in `DEVELOPMENT_RULES.md` |
 | A13 | Serve the real app from GitHub Pages | NOV-013 | Now | ✅ `main` now holds v0.9 |
 | A15 | Single source of truth on `main`; backup branches replaced by `docs/ROLLBACK_POINTS.md` | NOV-014 | Now | ✅ Done 1 Dec |
 | A16 | Correct phase statuses | NOV-015 | Now | ✅ Tracker corrected (Phases 3–7 → 🟡) |
-| C1 | Connect Phase 3–7 workspaces to live data and actions using JWT-verified flows | NOV-015, NOV-009 | Before pilot | Open — next development work |
+| C1 | Connect Phase 3–7 workspaces to live data and actions using JWT-verified flows | NOV-015, NOV-009 | Before pilot | ✅ Done 1 Dec (migration 017 + canonical v0.9.1). Authenticated read/action RPCs derive identity from `auth.uid()` |
 | C2 | Per-workflow webhook keys; move user-triggered actions to JWT-verified webhooks | NOV-009 | Before pilot | Open |
 | C3 | n8n error workflow with alerting on all Noventra workflows | NOV-010 | Before pilot | Open |
 | C4 | Load the regulatory corpus (BNM documents → chunks) and re-test Phase 10 retrieval | NOV-018 | Before pilot | Open |
@@ -52,7 +52,7 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 | NOV-012 | Leftover test webhook workflow. | Low | Open |
 | NOV-013 | GitHub Pages served the old v0.3 demo; the real app was reachable only via htmlpreview links. | Medium | ✅ Resolved |
 | NOV-014 | *Corrected 1 Dec:* the live app was in the repo, but on side branch `noventra-phase1-foundation`, with `main` on a divergent old line and 11 backup branches. | High | ✅ Resolved |
-| NOV-015 | Phase 3–7 workspaces are static pages: no live data, review, closure or CET actions from the UI. Tracker showed ✅. | Medium | Tracker corrected; build work open (C1) |
+| NOV-015 | Phase 3–7 workspaces were static pages: no live data, review, closure or CET actions from the UI. | Medium | ✅ Resolved in v0.9.1; archived sample pages are no longer rendered |
 | NOV-016 | Three AI paths (Edge Function → n8n v0.1; Phase 4 gap engine; Phase 10 intelligence). | Medium | Open (A8) |
 | NOV-017 | supabase-js loaded as floating `@2` without an integrity hash. | Low | Open |
 | NOV-018 | Regulatory RAG corpus holds 1 chunk, so Phase 10 citations have almost nothing to retrieve from. | Medium | Open (C4) |
@@ -61,8 +61,9 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 ## Verification evidence (30 Nov – 1 Dec 2026)
 - Supabase security advisor: the "anon can execute SECURITY DEFINER" lint is cleared. Remaining advisories: RLS-enabled-no-policy (intended: RPC-only access), authenticated SECURITY DEFINER functions (Phase 3 upload and 8–10 RPCs, which check `auth.uid()`), leaked-password protection (A7).
 - API logs: n8n uses the service-role key; the browser uses the publishable key with a signed-in session.
-- Drift check: all 41 public functions match `supabase/migrations/` (whitespace-normalised MD5).
+- Drift baseline: the original 41 public functions matched the repository; migration 017 adds the 10 live-workspace functions now applied and tracked in the repository.
 - Secret scan of full git history (all branches): no secret keys or tokens found.
+- Migration 017 authenticated-workspace acceptance: signed-in role returned 5 regulatory documents, 14 clauses, 8 gap findings, 6 remediation actions, 13 reminders and 4 CET items; anon has no EXECUTE grant.
 
 ## Decision log
 | Date | Decision | By |
@@ -73,3 +74,4 @@ Last updated: 1 Dec 2026 (MYT). Development gate: **HOLD on new phases** until c
 | 30 Nov 2026 | Claude given full rights to consolidate the repo and apply fixes without per-change approval | Owner |
 | 30 Nov 2026 | A2/A3 implemented as server-only grants instead of rewriting functions (no caller in the app; zero breakage) | Claude |
 | 1 Dec 2026 | Development branch merged into `main` without rewriting history; backup branches replaced by commit-referenced rollback points (tag push not permitted from this session) | Claude |
+| 1 Dec 2026 | Phase 3–7 user actions moved to authenticated browser RPC wrappers that derive the actor from `auth.uid()`; workflow-only RPCs remain service-role only | ChatGPT |
