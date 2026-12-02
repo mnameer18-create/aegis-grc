@@ -1,14 +1,14 @@
 # Noventra Development Assurance — Findings, Actions & Decisions
 
 Independent technical assurance of Noventra (GitHub, Supabase, n8n, live app).
-Last updated: 1 Dec 2026 23:15 MYT. Latest gate: **v0.10.1 (Reg Library & Gap Assessment cleanup) — PASS WITH CONDITIONS** (H1–H2 closed; H3 open). New phases remain on hold until G4 and C2–C4 are closed.
+Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** (H3 closed). C3 and C4 closed; C2 partly closed (waiting on two owner-created n8n credentials). New phases remain on hold until G4 and C2 are closed.
 
 ## Environment
 | Component | Identifier | Notes |
 |---|---|---|
 | GitHub | `mnameer18-create/aegis-grc` (public), `main` | GitHub Pages serves `main` |
-| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 37 tables, 80 functions, 1 Edge Function, 1 private bucket, 11 users (9 role-assigned test users) |
-| n8n | `woolly-mediumblue-frog-03.hostingersite.com` | 7 Noventra, 3 AEGIS (legacy), 3 ReplyFlow (unrelated project) workflows |
+| Supabase | `aegis-ai-test` (ref `ekndgnhiivfoczewmgpz`), ap-northeast-1, Postgres 17 | Only environment. 37 tables, 80 functions, 1 Edge Function, 1 private bucket, 11 users (9 role-assigned test users). Migrations up to 026 |
+| n8n | `woolly-mediumblue-frog-03.hostingersite.com` | 7 Noventra + Error Alerts (published) + C4 loader (one-off, unpublished), 3 AEGIS (legacy), 3 ReplyFlow (unrelated project) workflows |
 
 ## Actions
 
@@ -22,9 +22,9 @@ Last updated: 1 Dec 2026 23:15 MYT. Latest gate: **v0.10.1 (Reg Library & Gap As
 | A15 | Single source of truth on `main`; backup branches replaced by `docs/ROLLBACK_POINTS.md` | NOV-014 | Now | ✅ Done 1 Dec |
 | A16 | Correct phase statuses | NOV-015 | Now | ✅ Tracker corrected (Phases 3–7 → 🟡) |
 | C1 | Connect Phase 3–7 workspaces to live data and actions using JWT-verified flows | NOV-015, NOV-009 | Before pilot | ✅ Done 1 Dec (migration 017 + canonical v0.9.1). Authenticated read/action RPCs derive identity from `auth.uid()` |
-| C2 | Per-workflow webhook keys; move user-triggered actions to JWT-verified webhooks | NOV-009 | Before pilot | Open |
-| C3 | n8n error workflow with alerting on all Noventra workflows | NOV-010 | Before pilot | Open |
-| C4 | Load the regulatory corpus (BNM documents → chunks) and re-test Phase 10 retrieval | NOV-018 | Before pilot | Open |
+| C2 | Per-workflow webhook keys; move user-triggered actions to JWT-verified webhooks | NOV-009 | Before pilot | 🟡 Partly done 2 Dec: 10 unused shared-key action webhooks deactivated (Remediation ×5, CET ×4, Gap Finding Review). Remaining: owner creates `Noventra Internal Call Key` and `Noventra Operator Key`; Claude then moves the 6 still-active header-auth webhooks onto them |
+| C3 | n8n error workflow with alerting on all Noventra workflows | NOV-010 | Before pilot | ✅ Done 2 Dec: migration 023 (`workflow_error_events` + log/list/acknowledge RPCs); "Noventra \| Error Alerts v1" published and set as Error Workflow on all 7 Noventra workflows. In-app error panel not built yet (RPCs ready) |
+| C4 | Load the regulatory corpus (BNM documents → chunks) and re-test Phase 10 retrieval | NOV-018 | Before pilot | ✅ Done 2 Dec: migration 024 (question-ranked clause context); 37 verified BNM clauses embedded into `regulatory_chunks` (025 + one-off loader); 026 keeps test documents out of vector retrieval. More documents: owner uploads via Reg Library |
 | A5 | Remove test/seed functions from the live database, or create a separate dev project | NOV-003, NOV-005 | Before pilot | Open — owner decision |
 | A7 | Enable leaked-password protection (Supabase Auth) | NOV-007 | Before pilot | Open — owner (dashboard setting) |
 | A8 | Retire the Phase 2 AI path (Edge Function `aegis-ai` + n8n "Compliance AI Assistant v0.1") | NOV-008, NOV-016 | Before pilot | Open — owner decision |
@@ -35,6 +35,29 @@ Last updated: 1 Dec 2026 23:15 MYT. Latest gate: **v0.10.1 (Reg Library & Gap As
 | A18 | Export the two unexported n8n workflows, or delete them (A8/A12) | NOV-019 | Later | Open |
 
 ## Gate log
+
+### 2 Dec 2026 — v0.10.2 "Action sheets" (ChatGPT commits 773ecdd…c3ba029, app only) — PASS
+
+**Verified:**
+- Only `index.html`, `BUILD_TRACKER.md` and `ROLLBACK_POINTS.md` changed; no database or n8n change.
+- 0 `prompt()` / `confirm()` calls remain; the 9 Remediation/CET dialogs are now in-app sheets that keep the database error message when an action is refused (279ebac).
+- JavaScript syntax checked. Click-through of every sheet by role is part of G4.
+
+### 2 Dec 2026 — C2 / C3 / C4 (Claude, owner "Approve all") — C3 and C4 closed, C2 partly closed
+
+**C3 — failure alerting:**
+- Migration 023 applied. `log_workflow_error_v1` is service-role only; `get_workflow_errors_v1` and `acknowledge_workflow_error_v1` need the new `system_alerts` permission (Admin, Head of Compliance); acknowledging needs a comment and writes an audit row.
+- "Noventra | Error Alerts v1" imported from the repo, credential corrected to the Supabase server credential, published, and set as Error Workflow on Remediation, CET, AI Gap Assessment, Secure Upload Intake, Reminder Engine, Platform Intelligence (Phase 10) and Automatic BNM PDF Ingestion.
+- Test: a rolled-back service-role call logged a synthetic failure (workflow, node, message and mode all captured). A manual run from the n8n editor could not be started from the cloud browser ("Lost connection to the server"), so the n8n → Supabase leg will be confirmed by the first real failure; check `workflow_error_events` during G4.
+
+**C4 — regulatory retrieval:**
+- Migration 024: Phase 10 context ranks clauses by relevance to the question (full-text) instead of newest first, and excludes test documents. Test: "cloud services and outsourcing" puts RMiT clause 18 first.
+- Migration 025: `get_clause_embedding_source_v1()` (service-role only) returns the 37 eligible clauses (RMiT 29, BO 8). Needed because `regulatory_clauses` has no table grant to service_role (the first loader run got 403).
+- One-off workflow "Noventra | C4 Clause Embedding Loader v1" (repo export) embedded each clause with `text-embedding-3-small` (the model Phase 10 uses for questions) into `regulatory_chunks` (chunk_index 1000+; metadata links each chunk to its clause_id). Result: 37 inserted; a second run inserted 0 (idempotent). Loader then unpublished.
+- Check: 37 chunks, 1536 dimensions, 37 distinct clauses. Nearest-neighbour test returns the right document's clauses (similarity 0.82–1.00).
+- Migration 026: `match_regulatory_chunks` now excludes test documents (the old AEGIS test chunk was still retrievable). Verified: 0 test hits; anon cannot execute.
+
+**C2 — webhook keys:** 10 unused shared-key webhooks deactivated (nodes deactivated, workflows republished). Still active and needed: Submit Evidence, Gap Assessment, CET Map Control, CET Create Assessment, Reminder cycle and BNM PDF ingest (shared key), plus the JWT-verified Secure Upload and Phase 10. Waiting on the owner to create the two separate credentials.
 
 ### 1 Dec 2026 — v0.10.1 "Reg Library & Gap Assessment cleanup" (ChatGPT commits fcb118a…9505c20, migration 021) — PASS WITH CONDITIONS
 
@@ -47,7 +70,7 @@ Last updated: 1 Dec 2026 23:15 MYT. Latest gate: **v0.10.1 (Reg Library & Gap As
 **Conditions:**
 - H1 (NOV-028, NOV-029): ✅ Migration 022 applied by Claude (owner approved, "checker_fixes_021"). Rolled-back test as Head of Compliance: Reg Library opens on RMiT (BNM-PD-2026), test documents hidden; remediation created with priority "critical" is stored with severity "critical".
 - H2: ✅ Live n8n updated by Claude (owner approved), editing only the changed nodes in the existing workflows so credentials and webhook URLs are unchanged. Each live node was confirmed identical to the old export before the change and to the repo export after it. Published versions: AI Gap Assessment Engine "v0.10.1 verbatim-clause prompt" (1 node, repo 7972995); Secure Upload Intake "v0.10.1 verbatim BNM clause extraction" (3 nodes, repo 3ee984c). Rollback: the previous published version in each workflow's history. Not yet exercised end-to-end (needs a real upload; include in G4).
-- H3: Open — 9 browser `prompt()` dialogs remain on Remediation/CET (NOV-025).
+- H3: ✅ Closed in v0.10.2 (see the 2 Dec gate).
 - Note: Prepare Internal Gap Request no longer defaults to the BO guidance; a request without a selected regulatory document is now rejected by the gap engine (400) instead of being assessed against the wrong document. The app always sends the selected document.
 
 ### 1 Dec 2026 — v0.10.0 "Role-based access" (commit 6ba6c4a, migrations 019–020) — PASS WITH CONDITIONS
@@ -101,8 +124,8 @@ Last updated: 1 Dec 2026 23:15 MYT. Latest gate: **v0.10.1 (Reg Library & Gap As
 | NOV-006 | No tenant/organisation model. | Observation | Open — decision |
 | NOV-007 | Leaked-password protection disabled. | Low | Open |
 | NOV-008 | Legacy "Compliance AI Assistant v0.1" still published (no RAG, no identity, no audit). | Medium | Open |
-| NOV-009 | Header-auth webhooks share one static key and accept actor IDs in the payload. Anyone holding the key can act as any user on Phase 4/5/7 actions. | Medium now / High before pilot | Open |
-| NOV-010 | No n8n error workflow or alerting. | Medium | Open |
+| NOV-009 | Header-auth webhooks share one static key and accept actor IDs in the payload. Anyone holding the key can act as any user on Phase 4/5/7 actions. | Medium now / High before pilot | 🟡 Partly resolved (C2): 10 unused shared-key webhooks deactivated; 6 remain on the shared key until separate keys exist |
+| NOV-010 | No n8n error workflow or alerting. | Medium | ✅ Resolved 2 Dec (C3) |
 | NOV-011 | Unrelated ReplyFlow workflows share the n8n instance. | Low | Open |
 | NOV-012 | Leftover test webhook workflow. | Low | Open |
 | NOV-013 | GitHub Pages served the old v0.3 demo; the real app was reachable only via htmlpreview links. | Medium | ✅ Resolved |
@@ -110,7 +133,7 @@ Last updated: 1 Dec 2026 23:15 MYT. Latest gate: **v0.10.1 (Reg Library & Gap As
 | NOV-015 | Phase 3–7 workspaces were static pages: no live data, review, closure or CET actions from the UI. | Medium | ✅ Resolved in v0.9.1; archived sample pages are no longer rendered |
 | NOV-016 | Three AI paths (Edge Function → n8n v0.1; Phase 4 gap engine; Phase 10 intelligence). | Medium | Open (A8) |
 | NOV-017 | supabase-js loaded as floating `@2` without an integrity hash. | Low | Open |
-| NOV-018 | Regulatory RAG corpus holds 1 chunk, so Phase 10 citations have almost nothing to retrieve from. | Medium | Open (C4) |
+| NOV-018 | Regulatory RAG corpus holds 1 chunk, so Phase 10 citations have almost nothing to retrieve from. | Medium | ✅ Resolved 2 Dec (C4): 37 clause chunks; test documents excluded from retrieval. Coverage still limited to RMiT and BO guidance |
 | NOV-019 | Two live n8n workflows have no export in the repo. | Low | Open |
 | NOV-020 | No segregation of duties: one user can record a CET test and also perform the "independent" review, request and approve their own extension, and submit and approve their own evidence. The tracker claims independent review. | Medium now / **High before pilot** | ✅ Resolved 1 Dec (migration 018): database triggers block self-review on CET items, CET evidence, remediation evidence and extensions, and require an identified reviewer |
 | NOV-021 | `review_gap_assessment_finding_v1` writes its audit event without `actor_user_id` or `before_state`. The reviewer is stored on the finding, but the audit trail cannot show who decided or what changed. Both reviews today have a null actor. | Medium | ✅ Resolved 1 Dec (migration 018) for new reviews. The 3 earlier events stay as recorded (append-only); the reviewer is on the finding row |
@@ -120,7 +143,7 @@ Last updated: 1 Dec 2026 23:15 MYT. Latest gate: **v0.10.1 (Reg Library & Gap As
 | NOV-026 | New functions in `public` inherit anonymous EXECUTE from Supabase default privileges; 12 wrappers from 019 were affected (no exposure: each rejected unauthenticated callers). | Low | ✅ Resolved (migration 020); rule added to `DEVELOPMENT_RULES.md` |
 | NOV-028 | `create_remediation_from_gap_v1` (021) sets priority but not severity, so every action from a gap is stored as severity "medium"; high/critical gaps are under-escalated in reminders and the dashboard. | Medium | ✅ Resolved (migration 022) |
 | NOV-029 | Reg Library opens by default on "AEGIS Phase 3 Controlled Ingestion Test" (0 clauses), which the 021 test-data filter does not catch, so users land on an empty test document. BNM-PD-2026 / "RMiT" title confirmed correct by owner. | Low | ✅ Resolved (migration 022) |
-| NOV-025 | CET assessment creation and control mapping are not available in the app (n8n only). Review comments are collected through browser `prompt()` dialogs. | Observation | Open |
+| NOV-025 | CET assessment creation and control mapping are not available in the app (n8n only). Review comments are collected through browser `prompt()` dialogs. | Observation | 🟡 Dialogs replaced by sheets in v0.10.2; CET creation/mapping still n8n-only |
 
 ## Verification evidence (30 Nov – 1 Dec 2026)
 - Supabase security advisor: the "anon can execute SECURITY DEFINER" lint is cleared. Remaining advisories: RLS-enabled-no-policy (intended: RPC-only access), authenticated SECURITY DEFINER functions (Phase 3 upload and 8–10 RPCs, which check `auth.uid()`), leaked-password protection (A7).
@@ -146,3 +169,7 @@ Last updated: 1 Dec 2026 23:15 MYT. Latest gate: **v0.10.1 (Reg Library & Gap As
 | 1 Dec 2026 | Phase 3–7 user actions moved to authenticated browser RPC wrappers that derive the actor from `auth.uid()`; workflow-only RPCs remain service-role only | ChatGPT |
 | 1 Dec 2026 | Migration 021 (ChatGPT) reviewed and applied by Claude; 022 prepared for two defects found in review | Claude |
 | 1 Dec 2026 | Migration 022 applied and the two n8n workflows updated in place (changed nodes only) by Claude with owner approval; BNM-PD-2026 "RMiT" confirmed correct | Owner / Claude |
+| 2 Dec 2026 | ChatGPT assigned H3 (v0.10.2); Claude assigned G4 and C2–C4 | Owner |
+| 2 Dec 2026 | "Approve all": deactivate unused shared-key webhooks (C2), migration 023 + Error Alerts workflow (C3), migration 024 and embedding the 37 verified BNM clauses with OpenAI (C4) | Owner |
+| 2 Dec 2026 | Migrations 025 (service-role clause source for embedding) and 026 (exclude test documents from vector retrieval) added within the approved C4 scope | Claude |
+| 2 Dec 2026 | One-off C4 loader kept in the repo and in n8n but unpublished; rerunning is safe (idempotent) | Claude |

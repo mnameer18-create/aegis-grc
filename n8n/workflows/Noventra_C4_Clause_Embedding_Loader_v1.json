@@ -28,8 +28,8 @@
         0
       ],
       "parameters": {
-        "method": "GET",
-        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/regulatory_clauses?select=id,document_id,clause_number,clause_title,section_title,page_start,requirement_text,guidance_text,review_status,regulatory_documents(document_code,title,status)",
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/rpc/get_clause_embedding_source_v1",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,

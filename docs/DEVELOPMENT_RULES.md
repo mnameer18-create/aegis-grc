@@ -10,7 +10,7 @@ These rules apply to every change, whoever makes it (ChatGPT, Claude or a person
 ## 2. Every change is complete in one commit set
 A phase or fix is delivered with all of its parts together:
 - UI changes in `index.html` or `modules/`
-- Database changes as a new numbered file in `supabase/migrations/` (next number: `023`), applied as a Supabase migration, never through the SQL editor alone
+- Database changes as a new numbered file in `supabase/migrations/` (next number: `027`), applied as a Supabase migration, never through the SQL editor alone
 - Updated n8n exports in `n8n/workflows/` for any workflow changed in n8n
 - Status updated in `docs/BUILD_TRACKER.md`
 
