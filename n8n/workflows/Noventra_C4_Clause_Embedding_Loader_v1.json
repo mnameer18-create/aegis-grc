@@ -1,0 +1,231 @@
+{
+  "name": "Noventra | C4 Clause Embedding Loader v1 (one-off)",
+  "nodes": [
+    {
+      "id": "8b161929-bda4-4b81-b17c-e655c3900ab7",
+      "name": "Run Once Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "092e4257-92b4-4ada-a93e-eeb3f6cc881c",
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "noventra-c4-clause-embed-1ff446d551662f49",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "31e6ad64-7abd-4346-91aa-a72b15e7d2b1",
+      "name": "Load Clauses — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/regulatory_clauses?select=id,document_id,clause_number,clause_title,section_title,page_start,requirement_text,guidance_text,review_status,regulatory_documents(document_code,title,status)",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "50c2c782-3b4e-411c-878f-10ec16271151",
+      "name": "Build Clause Texts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "\nconst TEST = /(NOVENTRA|WF|AI)[-_ ]?TEST|AEGIS/i;\nconst rows = $input.all().map(i => i.json).filter(c => c.regulatory_documents\n  && c.regulatory_documents.status === 'active'\n  && !TEST.test(c.regulatory_documents.document_code || '')\n  && !TEST.test(c.regulatory_documents.title || ''));\nconst byDoc = {};\nfor (const c of rows) (byDoc[c.document_id] = byDoc[c.document_id] || []).push(c);\nconst out = [];\nfor (const docId of Object.keys(byDoc).sort()) {\n  const list = byDoc[docId].sort((a,b) => String(a.clause_number).localeCompare(String(b.clause_number), undefined, {numeric:true}) || String(a.id).localeCompare(String(b.id)));\n  list.forEach((c, i) => {\n    const d = c.regulatory_documents;\n    const content = [\n      `${d.title} (${d.document_code}) — Clause ${c.clause_number}${c.clause_title ? ': ' + c.clause_title : ''}`,\n      c.section_title ? `Section: ${c.section_title}` : null,\n      c.requirement_text ? `Requirement: ${c.requirement_text}` : null,\n      c.guidance_text ? `Guidance: ${c.guidance_text}` : null\n    ].filter(Boolean).join('\\n');\n    out.push({ document_id: docId, chunk_index: 1000 + i, page_number: c.page_start ?? null,\n      section_title: `${c.clause_number}${c.clause_title ? ' ' + c.clause_title : ''}`.slice(0, 300),\n      content, token_estimate: Math.ceil(content.length / 4),\n      metadata: { source: 'regulatory_clause', clause_id: c.id, clause_number: c.clause_number,\n        document_code: d.document_code, review_status: c.review_status,\n        embedding_model: 'text-embedding-3-small', loaded_by: 'C4 clause loader v1' } });\n  });\n}\nif (!out.length) throw new Error('No eligible clauses found');\nreturn [{ json: { rows: out, texts: out.map(r => r.content) } }];\n"
+      }
+    },
+    {
+      "id": "cce404d8-293a-4961-8303-4c0bbd1300e5",
+      "name": "Embed Clauses — OpenAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'text-embedding-3-small',input:$json.texts}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "b2982af0-bcf6-42dd-bef9-086995c529ee",
+      "name": "Prepare Chunk Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "\nconst src = $('Build Clause Texts').first().json.rows;\nconst data = $json.data || [];\nif (data.length !== src.length) throw new Error(`Embedding count ${data.length} != clause count ${src.length}`);\nconst rows = src.map((r, i) => {\n  const e = data[i].embedding;\n  if (!Array.isArray(e) || e.length !== 1536) throw new Error('Unexpected embedding size at ' + i);\n  return { ...r, embedding: '[' + e.join(',') + ']' };\n});\nreturn [{ json: { rows } }];\n"
+      }
+    },
+    {
+      "id": "9de2b75d-6716-4661-be97-6374e6eb1272",
+      "name": "Insert Chunks — Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "method": "POST",
+        "url": "https://ekndgnhiivfoczewmgpz.supabase.co/rest/v1/regulatory_chunks?on_conflict=document_id,chunk_index&select=id",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=ignore-duplicates,return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.rows) }}",
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "c9e420f8-e08b-46cd-b635-0452734db2c1",
+      "name": "Summarise Load",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "jsCode": "\nconst inserted = $input.all().filter(i => i.json && i.json.id).length;\nconst expected = $('Build Clause Texts').first().json.rows.length;\nreturn [{ json: { ok: true, eligible_clauses: expected, newly_inserted: inserted, skipped_existing: expected - inserted } }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Run Once Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Clauses — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Clauses — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Build Clause Texts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Clause Texts": {
+      "main": [
+        [
+          {
+            "node": "Embed Clauses — OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed Clauses — OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Prepare Chunk Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Chunk Rows": {
+      "main": [
+        [
+          {
+            "node": "Insert Chunks — Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Chunks — Supabase": {
+      "main": [
+        [
+          {
+            "node": "Summarise Load",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "note": "One-off C4 loader. Idempotent. Unpublish after use."
+  }
+}
