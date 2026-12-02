@@ -16,7 +16,12 @@
       "position": [
         -1160,
         60
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Operator Key"
+        }
+      }
     },
     {
       "parameters": {

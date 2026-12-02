@@ -1,7 +1,7 @@
 # Noventra Development Assurance — Findings, Actions & Decisions
 
 Independent technical assurance of Noventra (GitHub, Supabase, n8n, live app).
-Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** (H3 closed). C3 and C4 closed; C2 partly closed (waiting on two owner-created n8n credentials). New phases remain on hold until G4 and C2 are closed.
+Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** (H3 closed). C2, C3 and C4 closed. New phases remain on hold until G4 is closed.
 
 ## Environment
 | Component | Identifier | Notes |
@@ -22,7 +22,7 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 | A15 | Single source of truth on `main`; backup branches replaced by `docs/ROLLBACK_POINTS.md` | NOV-014 | Now | ✅ Done 1 Dec |
 | A16 | Correct phase statuses | NOV-015 | Now | ✅ Tracker corrected (Phases 3–7 → 🟡) |
 | C1 | Connect Phase 3–7 workspaces to live data and actions using JWT-verified flows | NOV-015, NOV-009 | Before pilot | ✅ Done 1 Dec (migration 017 + canonical v0.9.1). Authenticated read/action RPCs derive identity from `auth.uid()` |
-| C2 | Per-workflow webhook keys; move user-triggered actions to JWT-verified webhooks | NOV-009 | Before pilot | 🟡 Partly done 2 Dec: 10 unused shared-key action webhooks deactivated (Remediation ×5, CET ×4, Gap Finding Review). Remaining: owner creates `Noventra Internal Call Key` and `Noventra Operator Key`; Claude then moves the 6 still-active header-auth webhooks onto them |
+| C2 | Per-workflow webhook keys; move user-triggered actions to JWT-verified webhooks | NOV-009 | Before pilot | ✅ Done 2 Dec: 10 unused shared-key webhooks deactivated; the 7 active header-auth webhooks moved to two new owner-created keys — `Noventra Internal Call Key` (Gap Assessment, Submit Evidence, and the two Secure Upload nodes that call them) and `Noventra Operator Key` (CET Map Control, CET Create Assessment, Reminder cycle, BNM PDF ingest, regulatory ingest). Shared key now used only by deactivated nodes and legacy AEGIS workflows |
 | C3 | n8n error workflow with alerting on all Noventra workflows | NOV-010 | Before pilot | ✅ Done 2 Dec: migration 023 (`workflow_error_events` + log/list/acknowledge RPCs); "Noventra \| Error Alerts v1" published and set as Error Workflow on all 7 Noventra workflows. In-app error panel not built yet (RPCs ready) |
 | C4 | Load the regulatory corpus (BNM documents → chunks) and re-test Phase 10 retrieval | NOV-018 | Before pilot | ✅ Done 2 Dec: migration 024 (question-ranked clause context); 37 verified BNM clauses embedded into `regulatory_chunks` (025 + one-off loader); 026 keeps test documents out of vector retrieval. More documents: owner uploads via Reg Library |
 | A5 | Remove test/seed functions from the live database, or create a separate dev project | NOV-003, NOV-005 | Before pilot | Open — owner decision |
@@ -57,7 +57,7 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 - Check: 37 chunks, 1536 dimensions, 37 distinct clauses. Nearest-neighbour test returns the right document's clauses (similarity 0.82–1.00).
 - Migration 026: `match_regulatory_chunks` now excludes test documents (the old AEGIS test chunk was still retrievable). Verified: 0 test hits; anon cannot execute.
 
-**C2 — webhook keys:** 10 unused shared-key webhooks deactivated (nodes deactivated, workflows republished). Still active and needed: Submit Evidence, Gap Assessment, CET Map Control, CET Create Assessment, Reminder cycle and BNM PDF ingest (shared key), plus the JWT-verified Secure Upload and Phase 10. Waiting on the owner to create the two separate credentials.
+**C2 — webhook keys:** 10 unused shared-key webhooks deactivated. Owner created two Header Auth credentials (values never shared). Claude switched 7 active webhooks plus the 2 Secure Upload caller nodes and republished 6 workflows (version "C2 internal call key" / "C2 operator key"). n8n credential list confirms each new key is used by 3 workflows. A wrong-key call could not be made from Claude's sandbox (Hostinger host not on its network allowlist); the internal pair is exercised end-to-end by the real upload in G4. Operators calling these webhooks by hand must now use the Operator Key.
 
 ### 1 Dec 2026 — v0.10.1 "Reg Library & Gap Assessment cleanup" (ChatGPT commits fcb118a…9505c20, migration 021) — PASS WITH CONDITIONS
 
@@ -124,7 +124,7 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 | NOV-006 | No tenant/organisation model. | Observation | Open — decision |
 | NOV-007 | Leaked-password protection disabled. | Low | Open |
 | NOV-008 | Legacy "Compliance AI Assistant v0.1" still published (no RAG, no identity, no audit). | Medium | Open |
-| NOV-009 | Header-auth webhooks share one static key and accept actor IDs in the payload. Anyone holding the key can act as any user on Phase 4/5/7 actions. | Medium now / High before pilot | 🟡 Partly resolved (C2): 10 unused shared-key webhooks deactivated; 6 remain on the shared key until separate keys exist |
+| NOV-009 | Header-auth webhooks share one static key and accept actor IDs in the payload. Anyone holding the key can act as any user on Phase 4/5/7 actions. | Medium now / High before pilot | ✅ Resolved 2 Dec (C2): unused webhooks off; internal and operator calls on separate keys. Residual: header keys still static and payloads still carry actor IDs on operator webhooks (operator-only use) |
 | NOV-010 | No n8n error workflow or alerting. | Medium | ✅ Resolved 2 Dec (C3) |
 | NOV-011 | Unrelated ReplyFlow workflows share the n8n instance. | Low | Open |
 | NOV-012 | Leftover test webhook workflow. | Low | Open |
@@ -173,3 +173,4 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 | 2 Dec 2026 | "Approve all": deactivate unused shared-key webhooks (C2), migration 023 + Error Alerts workflow (C3), migration 024 and embedding the 37 verified BNM clauses with OpenAI (C4) | Owner |
 | 2 Dec 2026 | Migrations 025 (service-role clause source for embedding) and 026 (exclude test documents from vector retrieval) added within the approved C4 scope | Claude |
 | 2 Dec 2026 | One-off C4 loader kept in the repo and in n8n but unpublished; rerunning is safe (idempotent) | Claude |
+| 2 Dec 2026 | Owner created `Noventra Internal Call Key` and `Noventra Operator Key`; Claude moved 7 webhooks + 2 callers onto them. Old shared credential kept for legacy AEGIS workflows until A8/A12 | Owner / Claude |

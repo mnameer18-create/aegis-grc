@@ -21,7 +21,7 @@ Not exported yet (live only): `AEGIS | Compliance AI Assistant v0.1 | Protected 
 **Rule:** whenever a workflow changes in n8n, re-export it here in the same commit as any related SQL change.
 
 ## Shared-key webhooks (C2, 2 Dec 2026)
-Deactivated (unused by the app): Remediation Create Action, Review Evidence, Request Extension, Review Extension, Verify Closure; CET Record Result, Review Item, Complete, Phase 7 Controlled Test; Gap Finding Review. Still active on the shared key: Submit Evidence, Gap Assessment (both called by Secure Upload Intake), CET Map Control, CET Create Assessment, Reminder cycle, BNM PDF ingest.
+Deactivated (unused by the app): Remediation Create Action, Review Evidence, Request Extension, Review Extension, Verify Closure; CET Record Result, Review Item, Complete, Phase 7 Controlled Test; Gap Finding Review. Active webhooks now use separate keys: **Noventra Internal Call Key** — Submit Evidence and Gap Assessment (called only by Secure Upload Intake, whose two caller nodes use the same key); **Noventra Operator Key** — CET Map Control, CET Create Assessment, Reminder cycle (manual), BNM PDF ingest, regulatory ingest. The shared key remains only on deactivated nodes and legacy AEGIS workflows.
 
 ## v0.10.1 cleanup candidate
 The committed exports for `Noventra_Secure_Upload_Intake_v1.json` and `Noventra_AI_Gap_Assessment_Engine_v1.json` now require verbatim regulatory/source evidence handling and explicit-source S/G classification. These repository exports must be imported/published to the live n8n instance and re-tested before independent assurance can PASS the cleanup.

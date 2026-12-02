@@ -16,7 +16,12 @@
       "position": [
         -1180,
         -120
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Internal Call Key"
+        }
+      }
     },
     {
       "parameters": {

@@ -412,7 +412,12 @@
       "position": [
         280,
         40
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Internal Call Key"
+        }
+      }
     },
     {
       "parameters": {
@@ -497,7 +502,12 @@
       "position": [
         -380,
         320
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Internal Call Key"
+        }
+      }
     },
     {
       "parameters": {
