@@ -43,7 +43,7 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 - 0 `prompt()` / `confirm()` calls remain; the 9 Remediation/CET dialogs are now in-app sheets that keep the database error message when an action is refused (279ebac).
 - JavaScript syntax checked. Click-through of every sheet by role is part of G4.
 
-### 2 Dec 2026 — C2 / C3 / C4 (Claude, owner "Approve all") — C3 and C4 closed, C2 partly closed
+### 2 Dec 2026 — C2 / C3 / C4 (Claude, owner "Approve all") — C2, C3 and C4 closed
 
 **C3 — failure alerting:**
 - Migration 023 applied. `log_workflow_error_v1` is service-role only; `get_workflow_errors_v1` and `acknowledge_workflow_error_v1` need the new `system_alerts` permission (Admin, Head of Compliance); acknowledging needs a comment and writes an audit row.
