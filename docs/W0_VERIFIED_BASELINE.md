@@ -107,3 +107,26 @@ W0 can pass only when: (a) canonical repo vs deployed Supabase/n8n drift recorde
 3. **G4** remains open; test the user-facing regulatory/remediation/CET flows with synthetic records and separate users. Document DB/audit evidence.
 4. Fix/verify **REG-02/NOV-030** and **GAP-03** only after the owner approves the next implementation scope. Production-like confidential PDFs remain out of cloud ingestion.
 5. Keep W0 HOLD until security, G4 and scope sign-off; do not mark product requirements done just because SQL rows exist.
+
+## W0 continued — 3 December 2026: live Supabase access-path and enforcement review
+
+**Method:** Additional read-only SQL against the connected `aegis-ai-test` project, plus a review of available browser tabs and current repository evidence. No privilege impersonation or test-user login was performed; no data writes or config changes. The W0 status is still **HOLD (G4 and n8n remain unverified)**.
+
+### Read-only access findings
+
+- **Public tables:** 38/38 with RLS enabled. 0 base tables grant any of SELECT/INSERT/UPDATE/DELETE to `anon`. 1 grants `authenticated` SELECT: `secure_upload_jobs`, under an **owner-only** RLS policy `uploaded_by = auth.uid()`; no direct authenticated INSERT/UPDATE grants to public base tables.
+- **Storage:** authenticated upload/delete/select policies on `storage.objects` only for bucket `noventra-compliance-files` when the first storage folder equals `auth.uid()`. This is user-folder isolation, **not organisation/tenant isolation**; no guarantee about cross-organisation reuse of an uploaded file without checking the signed-URL service path. Direct uploads by any authenticated account in its own folder may warrant quotas and explicit active-role check before client pilot.
+- **Functions:** 31 RPCs executable by `authenticated`; all 31 `SECURITY DEFINER` and each has a set `search_path` configuration. All but `get_my_access_v1` call `require_app_permission` in their definitions; `get_my_access_v1` explicitly checks `auth.uid()` and returns an empty-role access response for roleless users. Code-inspection findings only: function-by-function dangerous-argument and nested-call testing must still be done.
+- **Permission guard:** `require_app_permission` validates non-null `auth.uid()`, active `user_roles` assignment and at least one requested permission in `role_permissions`. There are 82 role-permission rows across six configured roles (Admin, Head of Compliance, Manager, Executive, BU Head, BU Maker); Management/Auditor roles remain missing.
+- **BU scoping:** `get_phase3_7_workspace_v1` filters actions and reminders by current BU and removes gap/CET sections for BU roles. `require_action_in_scope` checks assigned business unit for maker/head roles. These controls are visible in live code, but not tested via separate JWT sessions. The Regulatory Library is permitted across BUs by design.
+- **Audit/SoD:** live triggers exist blocking audit UPDATE/DELETE/TRUNCATE, enforcing maker-checker on CET items, CET evidence, remediation evidence and extensions, and preserving AI-proposed gap outcomes. Existence is verified; effectiveness under real actors still awaits G4.
+- **Regulatory state:** all six existing document rows have pending review or registered ingestion status; there is no evidence that the user's newly uploaded reference PDFs have been ingested into this database. RMiT source excerpts remain too short.
+- **Advisors:** continued issues include leaked-password protection disabled; a SELECT RLS policy performance recommendation (`(select auth.uid())` rather than repeated calls); warning on 31 role-checked authenticated SECURITY DEFINER RPCs, which must be reviewed individually, not automatically treated as exploitable.
+
+### Deployed n8n comparison — not performed
+
+The read-only Browser connection listed a Claude conversation, GitHub, Noventra app, and other tabs, but **no direct n8n editor tab**. No available connector provides a direct authenticated n8n workflow API here. The committed workflow exports were inspected during earlier reconciliation, and the 2 December Claude assurance describes live workflow changes, but the deployed nodes, credentials-by-name, execution history and error workflow cannot be truthfully marked equal/verified in this session. Do **not** attempt unauthorised HTTP calls to private endpoints or infer live state from exported JSON.
+
+### Decision
+
+**Source/structure checks: PASS WITH G4 CONDITIONS for documenting the baseline only. Full W0 gate: HOLD.** Next verification is a Work-mode or controlled independent browser G4 run against signed-in distinct roles (plus n8n published-node/export parity). Use synthetic test records, ensure tenant/environment separation before accepting any live client uploads, and save evidence in this report. No authorisation to begin W1–W8 coding arises from this read-only result.
