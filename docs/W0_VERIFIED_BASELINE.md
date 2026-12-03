@@ -75,3 +75,35 @@ W0 can pass only when: (a) canonical repo vs deployed Supabase/n8n drift recorde
 - Confirm/establish a **dedicated non-production test environment** before ingestion or destructive tests; don't use actual client data.
 - Connect authenticated **Supabase** access for read-only migration/RPC review, or have Claude in Work mode perform the same and record results; n8n workflow verification requires Work/browser access or a supported connector.
 - Keep the existing demo definition (D01–D06); any staged reduction or deferral must be explicit, especially ORG/RPT/UX.
+
+## Live Supabase addendum — 3 December 2026, authenticated connector, read-only
+
+**Supabase connection subsequently established during this W0 task.** The earlier "no direct connection" statements above describe the first pass and are superseded *for the database checks below only*. The original W0 HOLD remains: this was privileged SQL read-only inspection, not a multi-user runtime acceptance test and not a deployed n8n comparison.
+
+| Check | Live observation | Interpretation |
+|---|---|---|
+| Project | `aegis-ai-test` / `ekndgnhiivfoczewmgpz`; `ACTIVE_HEALTHY`; `ap-northeast-1`; Postgres 17.12 | Exactly one live Supabase project listed. Region Japan, **not Malaysia**; no production-hosting acceptance. |
+| Recorded migrations | 11 migration history entries, from `nov001_revoke_anon_execute_legacy_rpcs` to `match_chunks_exclude_test_docs`; includes the functional equivalents of migrations 018–026 | Migration history is **not a complete numbered 001–026 ledger**; older SQL history differs as documented. Do not claim full schema provenance from this result alone. |
+| Tables/RLS | 38 public base tables, all 38 report RLS enabled | Presence of RLS is not proof of correct policies or cross-tenant isolation. |
+| RPC privileges | 84 public functions total; **0 anon-executable**, 31 authenticated-executable, 79 SECURITY DEFINER | Narrowed exposure, but 31 security-definer RPCs need scoped-role and negative end-to-end testing. All 31 authenticated callable functions show an explicit permission-guard reference except `get_my_access_v1()`, which checks `auth.uid()` and supplies own permissions. Source-static, not executed under test identities. |
+| Users/roles | 11 auth users; 9 role assignments: admin 1, head_compliance 1, compliance_manager 1, compliance_executive 2, bu_head 2, bu_maker 2 | Management/Auditor roles not present; 2 users unassigned. No passwords or personal emails queried. |
+| Documents | 6 stored regulatory documents, 43 clauses | Five documents include three synthetic test types and an AEGIS controlled test; current live corpus is **not** the owner's six newly supplied PDFs. |
+| RMiT record | `BNM-PD-2026`, 29 clauses; requirement text lengths min 58, max 190, avg 136 chars | Independent live corroboration of **NOV-030**: stored source is too short for full verbatim treatment. |
+| BO guidance | 8 clauses, length 111–406 chars | No full-document verification; source excerpts alone insufficient. |
+| Retrieval corpus | 38 `regulatory_chunks` rows, 37 with `chunk_index >= 1000` and 37 distinct `metadata.clause_id` values | Consistent with Claude's 37 indexed clause report; the remaining historical chunk is not proof of user-visible retrieval due to test exclusion. |
+| Gap/remediation | 8 gap findings; 6 remediation actions | Records exist; transitions not rerun as distinct signed-in users. |
+| Secure upload | 4 jobs, all `completed` | Database states only. No audit of exact PDF extraction, no proof zero lost pages. |
+| Error events | 0 rows in `workflow_error_events` | Live n8n → error workflow exercise still unverified. |
+| Advisors | Leaked password protection disabled; 1 RLS policy performance warning; 31 authenticated SECURITY DEFINER warning instances | Not all 31 are defects: intended role-checked RPC pattern, but require scoped function-body review and user tests. Auth leaked password setting is independently confirmed outstanding. |
+
+**Corrected technical fact:** `regulatory_chunks` has no physical `clause_id` column: identifiers are stored in `metadata->>'clause_id'`. An initial read-only query failed on that missing column and was corrected after consulting the schema; corrected query returned 37 distinct indexed clauses.
+
+**No modifications made via Supabase connector.** Did not request or reveal credentials, log into user accounts, invoke mutation RPCs, alter auth users, create project/branch or run data-ingestion workflows.
+
+### Revised remaining W0 actions
+
+1. **Live Supabase structural baseline is now checked** (projects, migrations, table counts/RLS, function permissions, users/roles counts, regulatory/chunk record counts, security advisories). Still need function-by-function policy, RLS, function-definition diff and two-user functional verification before declaring a security pass.
+2. **n8n deployed workflow equality and JWT/key exposure** are not verified in this session; Claude Work or a controlled browser session required.
+3. **G4** remains open; test the user-facing regulatory/remediation/CET flows with synthetic records and separate users. Document DB/audit evidence.
+4. Fix/verify **REG-02/NOV-030** and **GAP-03** only after the owner approves the next implementation scope. Production-like confidential PDFs remain out of cloud ingestion.
+5. Keep W0 HOLD until security, G4 and scope sign-off; do not mark product requirements done just because SQL rows exist.
