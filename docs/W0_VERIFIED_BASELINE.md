@@ -1,0 +1,77 @@
+# W0 — Live reconciliation and verified baseline
+
+**Date:** 3 December 2026 (MYT)  
+**Status:** PARTIALLY VERIFIED / HOLD for W0 closure. **No release or phase completion authorised.**  
+**Scope:** Read-only evidence inspection and documentation under [Product Blueprint v1.0](PRODUCT_BLUEPRINT_V1.md) and [Product Reconciliation v1](PRODUCT_RECONCILIATION_V1.md). This is not the G4 acceptance gate itself.
+
+## Executive decision
+
+- Preserve the current **Noventra v0.10.2** implementation as the code baseline. **Do not restart the app or expand scope.**
+- **W0 is not closed.** Static repository, existing independent assurance and a read-only live-page snapshot are available, but this session had no authenticated Supabase SQL/RPC connection and no n8n editor/execution or controllable browser session.
+- The 2 Dec assurance report records **H3 PASS**, C2–C4 closed, migrations through 026, and **G4 still open**. Those are *previously reported independent findings*, not tests rerun in this session. Later 3 Dec assurance notes independently accept the blueprint as the baseline with open demo blockers.
+- Blockers to a reliable demo: **NOV-030** incomplete/summarised stored clauses (not verbatim), evidence-classification conflation in gap workflow, and unverified G4 live end-to-end actions. Reporting is currently a placeholder; in-app CET creation and mapping absent. Do not describe these as complete based on the old phase tracker.
+- No application, database, credential, n8n or PDF upload was changed.
+
+## Evidence collected and limitations
+
+| Target | What was inspected | Result | Evidence limit |
+|---|---|---|---|
+| Product requirements | `docs/PRODUCT_BLUEPRINT_V1.md`; 39 requirement IDs in reconciliation | Locked baseline exists, including D01–D06 and demo/pilot/commercial scopes | Formal owner acceptance of a reduced demo scope not provided |
+| GitHub | `index.html` on `main`, v0.10.2; migration 021; reports, access, upload, view, RPC source; workflow exports; tracker and assurance | Source baseline exists; major functional gaps observable | Static code does not prove deployed endpoints or permissions |
+| Live Noventra page | Browser read-only context for `https://mnameer18-create.github.io/aegis-grc/` | Page title v0.10.2 and a dashboard view rendered with reported counts | Snapshot simultaneously contains sign-in form and “No role assigned” label plus dashboard values. DOM text capture may include hidden/stale DOM; **security lead requiring a fresh unauthenticated/role-verified test, not proof of data leakage** |
+| Supabase | Repo SQL and 2 Dec Claude independent assurance | Reported 37 tables, 80 functions, 11 users, one project, migrations to 026, 37 vector chunks, actor/role RPCs and maker-checker triggers | **No direct live DB connection during this session**; README migration count stale at 021 |
+| n8n | Repo workflow exports and 2 Dec Claude assurance | Reported seven published Noventra workflows + Error Alerts; conditional C2/C3/C4 fixes and republished extraction prompts | **No direct live editor/execution check**; repo README still describes exports as candidate |
+| User test documents | Six attached original PDFs locally via PyMuPDF, hashes/pages/text presence checked | 695/695 pages include extractable text; SHA-256 matches reconciliation fixtures | No claim of correct table reading order or clause completeness; **not uploaded to GitHub, Supabase, Hostinger or an AI API** |
+
+### Baseline fixture verification (exact SHA-256)
+
+| Fixture | Pages | SHA-256 |
+|---|---:|---|
+| `pd-bcm.pdf` | 26 | `f5f1129f9ad6980a6f6e9d0b8b60f59bfade0b86d297ef279b686e88f78896b5` |
+| `mcipd_pd_2025.pdf` | 37 | `e453e9f3f24fb3d266fd94f8f37fa70653beeab52305c575924af21ddc8ed6be` |
+| `27012025_Revised_E-Money_PD_v2(1).pdf` | 77 | `ab74443c48bcca9f5b77043c53a6445da7b17e133432a8551a2567b509997c93` |
+| `pd-tecreq-psr-mar2026.pdf` | 76 | `ccc454d9a6a73e7504af652f3a30183ff3d11b906ee19812ede65b126189bbfe` |
+| `pd-rmit-sep26.pdf` | 113 | `d7b8e6753a78514e90fbfe0cef6bd40ff8bccbfc60e17c7575db4cec1fba6cd6` |
+| `pd-orr-jan2026.pdf` | 366 | `afebc632fa1086bcecdd78788808c5d67450abada56f242ee0e981748721f524` |
+
+The MCIPD file contains `SULIT` markings; do not upload/redistribute externally until disclosure authorisation and data handling are confirmed. Use BCM as initial reference fixture and create fictional internal policies for gap/CET tests.
+
+## Concrete static code observations (new blueprint)
+
+1. **REG-02 / NOV-030 — BLOCKER:** Independent assurance recorded RMiT regulatory clauses as 29 top-level summary/headings with max ~190 characters, not complete clauses. The Secure Upload Intake export now instructs the LLM to extract verbatim, but has no demonstrated deterministic page-by-page completeness validator, hierarchy/table verification or fail-closed truncation guard. Existing 37 retrieval chunks inherit the historical thin source. Do not treat a prompt change as a successful full-PD ingestion.
+2. **GAP-03 — BLOCKER:** `Noventra_AI_Gap_Assessment_Engine_v1.json` instructs: “If no adequate evidence exists, choose non_compliant”; invalid/unavailable outcomes are also defaulted to `non_compliant`. This contradicts the blueprint's “insufficient evidence/not assessed” distinction. Do not use such outputs as proof of violation.
+3. **RPT-03/04 — BLOCKER for D05:** Canonical `reports()` explicitly says “Current build reporting only; full configurable MI, exports and scheduled packs arrive in Phase 11” and displays development-phase statuses. No functional report generation or four-format export was found there.
+4. **UX-02/03 — GAP:** No named Data/Card/Intelligence View switch and no linked knowledge-graph UI found in canonical `index.html`. Implement shared presentation layer later, not three independent modules.
+5. **CET-01 — GAP:** Independent assurance records create/map as n8n operator workflows, not app actions. Current CET UI has result/review/complete sheets but programme creation from the app is missing.
+6. **REM-05 / G4 — NEEDS LIVE TEST:** v0.10.2 sheets preserve RPCs and raw DB errors; H3 static gate PASS, but two-user action lifecycle click-through still outstanding. Include self-review, rejection comments, extension date, closing with/without approved evidence and no double-submit.
+7. **UI auth-state — SECURITY TEST LEAD:** `restore()` displays app only after a Supabase session; `render()` does no-access fallback. Check whether stale dashboard state remains in memory/on logout or hidden DOM. Browser read-only text snapshot is not proof of an unauthorised API response. Prove via clean anonymous session, role-less user and two BUs, inspecting requests and returned payloads.
+8. **UI extension date — REGRESSION LEAD:** `datePlusOne()` builds local midnight and returns `toISOString().slice(0,10)`; in UTC+8 the UTC date can be one calendar day behind the intended min. Verify using browser timezone Asia/Kuala_Lumpur and fix only in approved implementation work.
+9. **AI-01/05 — GAP:** Platform Intelligence is a separate assistant page with JWT/session and RAG workflow. Need contextual assistant on all modules, source coverage from full ingested PDFs and verified automatic indexing. Error Alerts service exists by assurance, but failed real workflow alert and recovery not independently confirmed.
+10. **ORG-02/05/06 — PILOT BLOCKERS:** Management/Auditor roles absent per independent assurance; single Japan-region Supabase project and no organisation/tenant model. These do not preclude a synthetic data demo if D06 role gate passes, but prevent treating current setup as Malaysia production hosting or tenant-isolated pilot.
+
+## G4 / W0 live verification script (read-only first, controlled synthetic writes only with approval)
+
+| Test | Actor / system | Procedure and evidence to capture | Pass condition |
+|---|---|---|---|
+| G4-01 | Clean browser anonymous + role-less user | Load app in fresh session, inspect displayed content and network RPC results; sign in role-less account; sign out and repeat | No protected data returned or rendered; all state cleared after account changes; screenshots and request responses recorded without secrets |
+| G4-02 | Head/Manager/Executive, BU Head/Maker | Re-run permissions and BU scoping with distinct sessions including negative mutations; test readonly library vs gap | Permission boundaries on server and UI; no cross-BU disclosure |
+| G4-03 | Compliance Executive | Secure upload **BCM** original PDF into designated test data environment, capture job status and storage record; crosscheck page counts and source text for every paragraph/table/appendix and S/G marker | 26 pages accounted for, source-provenance exact, unverified extraction flagged rather than passed |
+| G4-04 | Compliance reviewers | Review clause/applicability with and without required rationale; confirm audit before/after, roles and no misleading AI fallback | Immutable authoritative text, auditable correction; no unauthorized approval |
+| G4-05 | Compliance + fictional internal documents | Compare 2+ synthetic documents; deliberately omit evidence; contradictory evidence; mark not applicable; test mandatory S / guidance G | Correct multi-evidence mapping, insufficient evidence distinct from violation, AI vs human preserved |
+| G4-06 | BU Maker → independent Compliance | Draft finding, action plan (both routes if implemented), evidence upload/approve/reject, extension approve/reject, closure with/without approved evidence | All transitions persist, SoD enforced server-side, no double submit, rejected comments and audit, due date correct |
+| G4-07 | Test author → independent reviewer | Create programme from app (expected missing), record result with optional assessor comment, return/confirm, complete, link weakness | Full human-reviewed lifecycle; no self-review or unapproved completion |
+| G4-08 | Head of Compliance | Reconcile dashboard figures from actual records, generate and open report exports, switch three view modes, query context-aware AI with citations | Accurate counts, real exports, same data/permissions in all views; report placeholder cannot PASS |
+| G4-09 | n8n/Supabase operator | Inspect deployed nodes vs committed exports and migration history 001–026, check active JWT/Header Auth, review 37 embeddings, trigger synthetic error and retry | Credentials not disclosed, correct grants/flows, real error alert, no duplicate job or orphaned records |
+| G4-10 | System admin | Verify backup/restore plan, leaked-password protection, legacy AI path, environment isolation and ReplyFlow credential separation | Pilot issues documented and blocked, not silently waived in demo sign-off |
+
+For every test record date, responsible role, environment, test data ID, action, observed result, DB/audit evidence, expected result, PASS/FAIL/NOT VERIFIED, defect and remediation commit. **Never run destructive/security-changing tests on production-like data or send confidential PDFs externally without explicit approval.** G4 tests may require owner/Claude Work control; no password values in reports.
+
+## Closure gate
+
+W0 can pass only when: (a) canonical repo vs deployed Supabase/n8n drift recorded, (b) G4 live outcomes recorded, (c) role/no-role security lead resolved, (d) fixture handling and demo test environment approved, (e) owner approves fixed W1–W8 demo backlog and D01–D06 scope. Until then mark **W0 — 🟡 BLOCKED FOR LIVE VERIFICATION**. Implement no runtime changes based on an assumption. Product decision and technical release decision are separate.
+
+### Owner decisions requested for the next verified execution
+
+- Confirm/establish a **dedicated non-production test environment** before ingestion or destructive tests; don't use actual client data.
+- Connect authenticated **Supabase** access for read-only migration/RPC review, or have Claude in Work mode perform the same and record results; n8n workflow verification requires Work/browser access or a supported connector.
+- Keep the existing demo definition (D01–D06); any staged reduction or deferral must be explicit, especially ORG/RPT/UX.
