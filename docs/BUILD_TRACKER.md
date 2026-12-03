@@ -2,6 +2,10 @@
 
 Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Blocked
 
+## Product blueprint baseline — 3 December 2026
+
+The owner agreed all eight product areas. [Product Blueprint v1.0](PRODUCT_BLUEPRINT_V1.md) is the functional reference for the next reconciliation, with 39 requirement IDs and demo/pilot/commercial release boundaries. Development is frozen pending reconciliation and owner approval of the fixed demo backlog. Historical phase statuses below are preserved and do not establish blueprint compliance. Independent assurance of the blueprint and live reconciliation remain pending. Documentation only; no application release or backend changes.
+
 ## Independent verification — 30 Nov 2026 (updated 1 Dec, gate v0.9.1: PASS WITH CONDITIONS — see ASSURANCE.md)
 
 Verified by the Noventra technical assurance review against the live Supabase project, n8n instance and this repository. Full findings: [`docs/ASSURANCE.md`](ASSURANCE.md).
