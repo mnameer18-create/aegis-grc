@@ -1,7 +1,7 @@
 # Noventra Development Assurance — Findings, Actions & Decisions
 
 Independent technical assurance of Noventra (GitHub, Supabase, n8n, live app).
-Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** (H3 closed). C2, C3 and C4 closed. New phases remain on hold until G4 is closed.
+Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** (H3 closed). C2, C3 and C4 closed. **3 Dec: Product Blueprint v1.0 locked; development frozen pending reconciliation** (blueprint review below).
 
 ## Environment
 | Component | Identifier | Notes |
@@ -35,6 +35,19 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 | A18 | Export the two unexported n8n workflows, or delete them (A8/A12) | NOV-019 | Later | Open |
 
 ## Gate log
+
+### 3 Dec 2026 — Product Blueprint v1.0 (commits 526189d, 67272c9, docs only) — independent review: ACCEPTED AS BASELINE, with observations
+
+**Verified:** documentation only; no code, migration or workflow change. 39 requirement IDs present (UX 4, REG 6, GAP 5, REM 5, CET 4, RPT 4, AI 5, ORG 6). Roles, freeze and release boundaries are consistent with the assurance process.
+
+**Early evidence against the blueprint (live database, 3 Dec):**
+- **REG-02 not met by existing data (NOV-030).** RMiT (BNM-PD-2026) holds 29 rows numbered at top level only (1–34, with 6, 7, 11, 12, 13 missing), average 136 / max 190 characters per row, pages 4–64. BO guidance holds 8 section-level rows (1.0–8.0), average 181 characters. These are summaries or headings, not verbatim clause/subclause text. The C4 embeddings (37 chunks) were built from these rows and must be regenerated after re-extraction; the loader is idempotent per chunk index, so old chunks must be deleted first.
+- **ORG-02 roles (NOV-031).** Live roles: admin, head_compliance, compliance_manager, compliance_executive, bu_head, bu_maker. Management and Auditor roles are not implemented.
+- **ORG-05 hosting.** Supabase is in ap-northeast-1 (Tokyo); n8n hosting region and OpenAI processing location are not Malaysian. Acceptable for a synthetic-data demo; a pilot/commercial blocker until decided.
+- **Release 01 "no hidden prepared outcomes".** Synthetic test records are still in the live database (NOV-024, A5); they must be removed or isolated before D01–D06.
+- A14 (tenancy) is now partly decided by ORG-05 (isolated single-organisation pilot, later shared/dedicated); there is still no tenant model (NOV-006).
+
+**Observations on the document:** REG-02 needs a measurable completeness method (e.g. page coverage and source clause count reconciliation); RPT-04 (four export formats) and UX-02/03 (three views across six modules) are the largest demo scope items and the most likely deferral candidates, which need explicit owner approval; data-protection obligations (PDPA 2010, client outsourcing/cloud requirements) are not named and belong in ORG-06 before pilot.
 
 ### 2 Dec 2026 — v0.10.2 "Action sheets" (ChatGPT commits 773ecdd…c3ba029, app only) — PASS
 
@@ -143,6 +156,8 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 | NOV-026 | New functions in `public` inherit anonymous EXECUTE from Supabase default privileges; 12 wrappers from 019 were affected (no exposure: each rejected unauthenticated callers). | Low | ✅ Resolved (migration 020); rule added to `DEVELOPMENT_RULES.md` |
 | NOV-028 | `create_remediation_from_gap_v1` (021) sets priority but not severity, so every action from a gap is stored as severity "medium"; high/critical gaps are under-escalated in reminders and the dashboard. | Medium | ✅ Resolved (migration 022) |
 | NOV-029 | Reg Library opens by default on "AEGIS Phase 3 Controlled Ingestion Test" (0 clauses), which the 021 test-data filter does not catch, so users land on an empty test document. BNM-PD-2026 / "RMiT" title confirmed correct by owner. | Low | ✅ Resolved (migration 022) |
+| NOV-030 | Stored regulatory clauses are summaries/headings, not complete verbatim clauses and subclauses (RMiT 29 top-level rows, max 190 characters; BO 8 section rows). Fails REG-02; C4 embeddings inherit the defect. | High (demo blocker for D01) | Open — reconciliation |
+| NOV-031 | Blueprint default roles Management and Auditor are not implemented. | Medium | Open — reconciliation |
 | NOV-025 | CET assessment creation and control mapping are not available in the app (n8n only). Review comments are collected through browser `prompt()` dialogs. | Observation | 🟡 Dialogs replaced by sheets in v0.10.2; CET creation/mapping still n8n-only |
 
 ## Verification evidence (30 Nov – 1 Dec 2026)
@@ -174,3 +189,4 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 | 2 Dec 2026 | Migrations 025 (service-role clause source for embedding) and 026 (exclude test documents from vector retrieval) added within the approved C4 scope | Claude |
 | 2 Dec 2026 | One-off C4 loader kept in the repo and in n8n but unpublished; rerunning is safe (idempotent) | Claude |
 | 2 Dec 2026 | Owner created `Noventra Internal Call Key` and `Noventra Operator Key`; Claude moved 7 webhooks + 2 callers onto them. Old shared credential kept for legacy AEGIS workflows until A8/A12 | Owner / Claude |
+| 3 Dec 2026 | Product Blueprint v1.0 locked by owner; development frozen pending reconciliation. Claude's independent review accepts it as the baseline with observations (NOV-030, NOV-031, ORG-05 hosting, REG-02 measurability, demo scope size) | Owner / Claude |
