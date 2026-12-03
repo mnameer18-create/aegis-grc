@@ -2,6 +2,10 @@
 
 Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Blocked
 
+## W0 verified baseline — 3 December 2026
+
+**W0 status: 🟡 PARTIAL / HOLD for live verification.** Read-only GitHub implementation review, earlier Claude assurance evidence, live-page text snapshot and all six uploaded BNM PDF hashes/page counts were checked. See [W0 Verified Baseline](W0_VERIFIED_BASELINE.md) for the evidence table and G4 two-user acceptance script. The live Supabase database and deployed n8n nodes were **not** directly retested in this ChatGPT session; G4 remains open. Do not promote phases or resume code development until the live drift/role test, separate test-environment decision and fixed demo backlog are accepted. Existing statuses retained.
+
 ## Product blueprint baseline — 3 December 2026
 
 The owner agreed all eight product areas. [Product Blueprint v1.0](PRODUCT_BLUEPRINT_V1.md) is the functional reference for the next reconciliation, with 39 requirement IDs and demo/pilot/commercial release boundaries. Development is frozen pending reconciliation and owner approval of the fixed demo backlog. Historical phase statuses below are preserved and do not establish blueprint compliance. Independent assurance of the blueprint and live reconciliation remain pending. Documentation only; no application release or backend changes.
