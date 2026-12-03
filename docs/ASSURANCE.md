@@ -1,7 +1,7 @@
 # Noventra Development Assurance — Findings, Actions & Decisions
 
 Independent technical assurance of Noventra (GitHub, Supabase, n8n, live app).
-Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** (H3 closed). C2, C3 and C4 closed. **3 Dec: Product Blueprint v1.0 locked; development frozen pending reconciliation** (blueprint review below).
+Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** (H3 closed). C2, C3 and C4 closed. **3 Dec: Product Blueprint v1.0 locked; development frozen pending reconciliation.** Reconciliation v1 and W0 baseline independently checked: ACCURATE; W0 remains HOLD (G4, n8n parity, owner decisions).
 
 ## Environment
 | Component | Identifier | Notes |
@@ -35,6 +35,16 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 | A18 | Export the two unexported n8n workflows, or delete them (A8/A12) | NOV-019 | Later | Open |
 
 ## Gate log
+
+### 3 Dec 2026 — Reconciliation v1 and W0 baseline (ChatGPT commits b8c4ab5…1ff5457, docs only) — independent check: ACCURATE, W0 HOLD confirmed
+
+**Re-checked by Claude:**
+- Classification counts match the table (Enhance 23, Build 12, Correct 3, Reuse 1 = 39). Live facts in the W0 addendum (project, region, 38 tables with RLS, 0 anon-executable functions, 31 authenticated SECURITY DEFINER RPCs, roles, 37 indexed clause chunks, 0 error events) agree with Claude's own checks.
+- Static claims confirmed in code: gap workflow prompt says "If no adequate evidence exists, choose non_compliant" and invalid outcomes default to `non_compliant` (NOV-032); `reports()` is a placeholder listing build phases as "Complete" (NOV-033); `datePlusOne()` uses `toISOString()` after a local-midnight date, so in UTC+8 the minimum extension date equals the current due date instead of the next day (NOV-035).
+- **Role-less security lead resolved at the server.** Rolled-back test as an account with no role: `get_my_access_v1` returns an empty role; all 8 other read RPCs (workspace, dashboard, library, builder, upload context, intelligence history, workflow errors, admin user list) refuse with "no Noventra role is assigned". The dashboard figures in ChatGPT's snapshot come from the app's hard-coded `FALLBACK_DASH` sample metrics (regulatory 8, gaps 8, CET 4 …), not from a data leak (NOV-033). Sign-out hides the app but does not clear the rendered view or loaded dashboard state, so the previous user's screen stays in the hidden page until reload (NOV-034).
+- ORG-05 fact: Supabase's offered regions do not include Malaysia; the nearest is Singapore (`ap-southeast-1`). Malaysian hosting therefore means a different database host or a self-hosted stack — an owner decision before pilot.
+
+**Agree with the reconciliation's decision:** W0 stays HOLD until G4 (distinct users), n8n deployed-vs-export parity, the test-environment decision and owner approval of the W1–W8 backlog. Claude can do the n8n parity check and run G4 through the browser (owner types each test password in the secure form).
 
 ### 3 Dec 2026 — Product Blueprint v1.0 (commits 526189d, 67272c9, docs only) — independent review: ACCEPTED AS BASELINE, with observations
 
@@ -158,6 +168,10 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 | NOV-029 | Reg Library opens by default on "AEGIS Phase 3 Controlled Ingestion Test" (0 clauses), which the 021 test-data filter does not catch, so users land on an empty test document. BNM-PD-2026 / "RMiT" title confirmed correct by owner. | Low | ✅ Resolved (migration 022) |
 | NOV-030 | Stored regulatory clauses are summaries/headings, not complete verbatim clauses and subclauses (RMiT 29 top-level rows, max 190 characters; BO 8 section rows). Fails REG-02; C4 embeddings inherit the defect. | High (demo blocker for D01) | Open — reconciliation |
 | NOV-031 | Blueprint default roles Management and Auditor are not implemented. | Medium | Open — reconciliation |
+| NOV-032 | Gap engine treats missing evidence and invalid AI output as `non_compliant`, so absence of evidence is reported as a breach. Fails GAP-03. | High (demo blocker for D02) | Open — reconciliation |
+| NOV-033 | Dashboard starts from hard-coded sample metrics (`FALLBACK_DASH`) and the Reporting page lists build phases as "Complete"; both can be mistaken for live business data. Fails RPT-02 / UX-03 "no decorative fake data". | Medium | Open — reconciliation |
+| NOV-034 | Sign-out does not clear the rendered view or loaded data; the previous user's screen remains in the hidden page until reload (shared-device exposure). Server access is correctly denied. | Low | Open |
+| NOV-035 | Extension request date minimum is computed in UTC, so in Malaysia it equals the current due date instead of the next day. | Low | Open |
 | NOV-025 | CET assessment creation and control mapping are not available in the app (n8n only). Review comments are collected through browser `prompt()` dialogs. | Observation | 🟡 Dialogs replaced by sheets in v0.10.2; CET creation/mapping still n8n-only |
 
 ## Verification evidence (30 Nov – 1 Dec 2026)
@@ -190,3 +204,4 @@ Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** 
 | 2 Dec 2026 | One-off C4 loader kept in the repo and in n8n but unpublished; rerunning is safe (idempotent) | Claude |
 | 2 Dec 2026 | Owner created `Noventra Internal Call Key` and `Noventra Operator Key`; Claude moved 7 webhooks + 2 callers onto them. Old shared credential kept for legacy AEGIS workflows until A8/A12 | Owner / Claude |
 | 3 Dec 2026 | Product Blueprint v1.0 locked by owner; development frozen pending reconciliation. Claude's independent review accepts it as the baseline with observations (NOV-030, NOV-031, ORG-05 hosting, REG-02 measurability, demo scope size) | Owner / Claude |
+| 3 Dec 2026 | Reconciliation v1 / W0 baseline independently checked as accurate; W0 HOLD confirmed; role-less access lead resolved server-side; NOV-032–035 added | Claude |
