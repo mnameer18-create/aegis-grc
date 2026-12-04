@@ -3,6 +3,22 @@
 Independent technical assurance of Noventra (GitHub, Supabase, n8n, live app).
 Last updated: 2 Dec 2026 MYT. Latest gate: **v0.10.2 (action sheets) — PASS** (H3 closed). C2, C3 and C4 closed. **3 Dec: Product Blueprint v1.0 locked; development frozen pending reconciliation.** Reconciliation v1 and W0 baseline independently checked: ACCURATE; W0 remains HOLD (G4, n8n parity, owner decisions).
 
+
+## 4 Dec 2026 — Accelerated client demo sprint (dashboard + BNM archive) — HOLD FOR INDEPENDENT ASSURANCE
+
+**Owner goal:** First client experience must centre on the agreed premium Compliance Dashboard and real BNM Policy Document data. Independent access targeted next week; existing development database must not be shared with the client. See [sprint status](CLIENT_DEMO_SPRINT_STATUS_2026-12-04.md), [draft PR #4](https://github.com/mnameer18-create/aegis-grc/pull/4) and [Blueprint v1](PRODUCT_BLUEPRINT_V1.md).
+
+**Backend applied in DEV:** Supabase migrations 027–031 were applied and independently enumerated in migration history as `bnm_source_text_staging_027`, `bnm_source_archive_readonly_rpc_028`, `bnm_source_clause_candidate_index_029`, `bnm_source_clause_candidates_rpc_030`, `dashboard_verified_relationships_rpc_031`. SQL files are on PR #4 branch, not yet released to `main`; reconcile this temporary deployment/source drift at acceptance.
+
+**Actual content:** Five BNM PDFs stored as private page-indexed source *text*: BCM 26, RMiT 113, E-Money 77, Tech Requirements 76, ORR 366 — **658/658 distinct consecutive pages, no sparse pages detected, zero pages human verified**. Staged S/G index: 652 distinct *unverified marker proposals*, not complete clauses. Existing 43 legacy incomplete clause rows remain unchanged; no original PDF binary placed into private Storage, no new live vector embedding, no automatic AI gap run. MCIPD (SULIT) excluded from cloud.
+
+**Security checks:** Three new source tables have RLS on and no direct anon/authenticated SELECT grants. New authenticated SECURITY DEFINER RPCs use `require_app_permission`, deny anon EXECUTE, and configure empty `search_path`. SQL read-only test with a Compliance Executive UUID scoped as authenticated returned source page 9 of BCM, 5 documents, 75 BCM candidate markers, 8 data-linked findings. Read-only negative SQL tests returned expected access denied for roleless source explorer and BU Maker relationship graph. **These were SQL-simulated role checks, NOT independent real JWT/browser sessions.** No test user credentials were revealed.
+
+**Front end:** Draft PR #4 implements dashboard Data/Card/Intelligence views, first source-backed clause → finding → remediation → CET layout, indexed BNM source text explorer, and prevention of fake fallback KPI. Login/logout session data clearing added. JavaScript syntax was evaluated on edited source and passed. No signed-in browser click-through or mobile layout tests; no live `main` deployment.
+
+**Critical acceptance gaps:** Complete source text and visual PDF table QA, verified hierarchy/S/G and applicability (REG-02); original source binaries; user-by-user G4; deployed n8n workflow parity; GAP-03 insufficient-evidence outcome; final three-view requirements across all modules; isolated trial tenancy and credentials. Until these are resolved or explicitly restricted, client independent access is a **HOLD**. Do not treat 658 staged page rows or 652 candidate markers as 658 verified obligations or certified regulatory compliance.
+
+
 ## Environment
 | Component | Identifier | Notes |
 |---|---|---|
