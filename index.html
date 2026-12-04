@@ -292,7 +292,6 @@ async function handleSecureUpload(input,file){
 }
 document.addEventListener('change', async e=>{const d=e.target.closest('[data-bnm-document]');if(d){await loadBnmSourceArchive(d.value,1);render();return}});
 document.addEventListener('click',async e=>{try{
-const bnmDocument=e.target.closest('[data-bnm-document]');if(bnmDocument){await loadBnmSourceArchive(bnmDocument.value,1);render();return}
 const bnmPage=e.target.closest('[data-bnm-page]');if(bnmPage){await loadBnmSourceArchive(state.bnmArchive?.selected_document_key,Number(bnmPage.dataset.bnmPage));render();return}
 const sheetClose=e.target.closest('[data-sheet-close]');if(sheetClose){closeSheet();return}
 if(e.target.matches('[data-sheet-backdrop]')){closeSheet();return}
