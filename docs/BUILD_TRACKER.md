@@ -1,3 +1,7 @@
+## Client demo sprint — 4 December 2026
+
+**Status: IMPLEMENTED IN DEV / RELEASE HOLD.** Five unrestricted BNM source PDFs (658/658 pages) stored in protected Supabase staging; 652 unverified candidate S/G markers. All 0 source pages human-reviewed; source PDFs not yet stored as original binaries; MCIPD SULIT excluded. Supabase migrations 027–031 applied to DEV, with SQL and front-end changes on **draft [PR #4](https://github.com/mnameer18-create/aegis-grc/pull/4)**. Data/Card/Intelligence dashboard perspectives, source-page explorer, role-gated graph and login/logout state reset compile statically but are **NOT live browser-tested or merged to `main`**. Existing 43 legacy clauses remain incomplete; no client trial account or separate environment exists. See [Demo Sprint Status](CLIENT_DEMO_SPRINT_STATUS_2026-12-04.md). G4 and independent release gate remain HOLD.
+
 # Noventra Compliance — Master Build Tracker
 
 Status legend: ⬜ Not started · 🟡 In progress · ✅ Completed · 🔴 Blocked
