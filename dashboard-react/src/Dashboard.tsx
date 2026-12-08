@@ -173,7 +173,7 @@ function IntelligenceView({relationships,onNavigate,can}:{relationships:Dashboar
 }
 export default function Dashboard({
  data,relationships,permissions,roleLabel,onNavigate,onRefresh,onSave,onChangeLayout,onApplyFilters,
- regulatoryDocuments=[],remediationActions=[],onSignOut,initialView='data',previewMode=false
+ regulatoryDocuments=[],remediationActions=[],onSignOut,initialView='data',previewMode=false,embedded=false
 }:DashboardProps){
  const [view,setView]=useState<ViewMode>(initialView);
  const [editing,setEditing]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -197,10 +197,10 @@ export default function Dashboard({
  });
  const availableWidgets=(data.catalog||Object.keys(WIDGET_NAMES).map(k=>({widget_key:k,name:WIDGET_NAMES[k]})))
   .filter(w=>can(targetForWidget(w.widget_key)));
- return <div className="ne-shell">
-  <Sidebar permissions={permissions} onNavigate={onNavigate} onSignOut={onSignOut}/>
+ return <div className={"ne-shell"+(embedded?" ne-embedded":"")}>
+  {!embedded&&<Sidebar permissions={permissions} onNavigate={onNavigate} onSignOut={onSignOut}/>}
   <main className="ne-main">
-   <header className="ne-topbar"><div className="ne-topbar-breadcrumb"><span>GRC WORKSPACE</span><b>/</b> Compliance Command Centre</div><div className="ne-topbar-right"><span className="ne-org">▦ Noventra · Malaysia</span><span className="ne-role-badge">{roleLabel||'Compliance user'}</span></div></header>
+   {!embedded&&<header className="ne-topbar"><div className="ne-topbar-breadcrumb"><span>GRC WORKSPACE</span><b>/</b> Compliance Command Centre</div><div className="ne-topbar-right"><span className="ne-org">▦ Noventra · Malaysia</span><span className="ne-role-badge">{roleLabel||'Compliance user'}</span></div></header>}
    <div className="ne-main-inner">
     <div className="ne-heading"><div><span className="ne-overline">CONTROL CENTRE · REGULATORY COMPLIANCE</span><h1>GRC Command Centre</h1><p>Enterprise view of compliance, regulatory obligations and control performance.</p></div><div className="ne-heading-controls"><span className={'ne-live-marker'+(hasData?'':' offline')}>{previewMode?'SYNTHETIC PREVIEW':hasData?'LIVE AUTHORISED DATA':'DATA UNAVAILABLE'}</span><button type="button" className="ne-refresh" disabled={busy} onClick={()=>run(onRefresh)}>↻ Refresh</button></div></div>
     {error&&<div className="ne-error" role="alert">{error}</div>}
