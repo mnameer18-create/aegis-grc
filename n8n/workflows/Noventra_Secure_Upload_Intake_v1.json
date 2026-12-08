@@ -77,7 +77,12 @@
       "position": [
         -1040,
         80
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Supabase Server API (shared)"
+        }
+      }
     },
     {
       "parameters": {
@@ -195,7 +200,12 @@
       "position": [
         200,
         -260
-      ]
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Noventra OpenAI API (shared)"
+        }
+      }
     },
     {
       "parameters": {
@@ -240,7 +250,12 @@
       "position": [
         500,
         -260
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Supabase Server API (shared)"
+        }
+      }
     },
     {
       "parameters": {
@@ -269,7 +284,12 @@
       "position": [
         720,
         -260
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Supabase Server API (shared)"
+        }
+      }
     },
     {
       "parameters": {
@@ -446,7 +466,12 @@
       "position": [
         500,
         40
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Supabase Server API (shared)"
+        }
+      }
     },
     {
       "parameters": {
@@ -536,7 +561,12 @@
       "position": [
         -160,
         320
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Noventra Supabase Server API (shared)"
+        }
+      }
     },
     {
       "parameters": {
