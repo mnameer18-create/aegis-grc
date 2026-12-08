@@ -21,7 +21,7 @@ function Preview(){
  const [data,setData]=useState(seed);
  const navigate: DashboardProps['onNavigate']=(p)=>window.alert('Preview only. In Noventra, this opens the '+p+' module.');
  const permissions=['page:home','page:regulatory','page:gap','page:remediation','page:cet','page:reminders','page:ai','page:reports'];
- return <Dashboard data={data} relationships={[
+ return <Dashboard previewMode initialView={(['data','cards','intelligence'].includes(new URLSearchParams(window.location.search).get('mode')||'') ? new URLSearchParams(window.location.search).get('mode') : 'data') as 'data'|'cards'|'intelligence'} data={data} relationships={[
   {clause:{id:'c1',document_title:'Business Continuity Management',clause_number:'8.2',classification:'S'},finding:{id:'f1',regulatory_clause_id:'c1',finding_summary:'Annual BCM framework review',status:'pending_review',outcome:'partially_compliant'}},
   {clause:{id:'c2',document_title:'Risk Management in Technology',clause_number:'10.1',classification:'S'},finding:{id:'f2',regulatory_clause_id:'c2',finding_summary:'IT recovery test evidence',status:'confirmed',outcome:'non_compliant'}},
   {clause:{id:'c3',document_title:'Electronic Money',clause_number:'7.4',classification:'G'},finding:{id:'f3',regulatory_clause_id:'c3',finding_summary:'Operations procedure alignment',status:'pending_review',outcome:'partially_compliant'}}
