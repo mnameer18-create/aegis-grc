@@ -22,6 +22,8 @@ export interface LinkClause { id?: string; clause_number?: string; clause_title?
 export interface LinkFinding { id?: string; regulatory_clause_id?: string; finding_summary?: string; status?: string; outcome?: string; ai_proposed_outcome?: string }
 export interface Relationship { clause: LinkClause; finding: LinkFinding }
 export interface DashboardProps {
+ initialView?: ViewMode;
+ previewMode?: boolean;
  data: DashboardData;
  relationships: Relationship[];
  permissions: string[];
