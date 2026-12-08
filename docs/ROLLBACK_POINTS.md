@@ -27,3 +27,5 @@ These replaced the former backup branches on 1 Dec 2026.
 
 | `v0.10.2-ready-for-assurance` | `279ebacabe` | 1 Dec 2026 | H3: replaced nine Remediation/CET browser prompts with seven iOS-style in-app sheets; preserves raw database refusal messages inside sheets; same RPCs and permissions; no backend changes; pending Claude assurance |
 | `v0.10.2-c3c4` (error alerting + regulatory retrieval) | this commit | 2 Dec 2026 | Migrations 023–026 applied; Error Alerts attached to all 7 Noventra workflows; 37 clause chunks loaded. Rollback: clear Error Workflow in each workflow's settings; delete chunks where `metadata->>'source'='regulatory_clause'`; earlier function bodies are in 013 (Phase 10 context) and 001 (match_regulatory_chunks) |
+
+| `v0.11.0` (React Dashboard, internal live test) | `48634cd36bb1a07b70c96ed457454e2b6f7e4c28` | 8 Dec 2026 | React+TypeScript Dashboard with existing Noventra blue/white shell, live dashboard RPC, source-backed perspectives, no duplicate sidebar; GitHub Pages deployed successfully. Rollback to pre-React main `202f5032ae3433d82106f259a943677fc8de7d51` if critical defect. Independent client release remains HOLD. |
