@@ -41,7 +41,14 @@ try{
   });
   await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
   await page.goto('http://127.0.0.1:5180/index.html',{waitUntil:'domcontentloaded'});
-  await page.locator('.ne-embedded h1').waitFor({timeout:20000});
+  try{await page.locator('.ne-embedded h1').waitFor({timeout:8000})}catch(e){
+ console.error('INTEGRATION DEBUG',JSON.stringify({
+  errors:errs,
+  reactLoaded:await page.evaluate(()=>({bundle:typeof window.NoventraDashboard?.mount,status:window.__noventraReactBundleStatus,body:document.body.className,auth:document.getElementById('auth-root')?.innerText.slice(0,350),view:document.getElementById('view')?.innerText.slice(0,600),scripts:[...document.scripts].map(x=>x.src).filter(Boolean)})),
+  html:(await page.locator('body').innerText()).slice(0,900)
+ },null,2));
+ throw e;
+}
   assert.match(await page.locator('.ne-embedded h1').innerText(),/GRC Command Centre/);
   assert.equal(await page.locator('.ne-kpi').count(),4);
   assert.equal(await page.locator('.top').count(),1,'Legacy top bar remains');
