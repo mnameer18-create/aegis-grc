@@ -248,7 +248,7 @@ function render(){
      permissions:state.access?.permissions||[],
      roleLabel:state.access?.role_label||'Compliance user',
      regulatoryDocuments:canPage('regulatory')?(state.live.regulatory?.documents||[]):[],
-     remediationActions:canPage('remediation')?(state.live.remediation?.actions||[]):[],
+     remediationActions:canPage('remediation')?(state.live.remediation?.actions||[]).map(a=>({...a,id:a.action_id||a.id,due_date:a.effective_due_date||a.revised_due_date||a.due_date,priority:a.severity||a.priority})):[],
      onSignOut:()=>document.getElementById('signout')?.click(),
      onNavigate:page=>{if(canPage(page)){state.page=page;render()}},
      onRefresh:async()=>{await Promise.all([loadDashboard(),loadLiveCompliance()]);render()},
