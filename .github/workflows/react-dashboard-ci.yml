@@ -1,0 +1,37 @@
+name: React Dashboard Build
+on:
+  push:
+    branches: [phase-react-dashboard-pilot]
+  pull_request:
+    paths:
+      - 'dashboard-react/**'
+      - 'index.html'
+      - '.github/workflows/react-dashboard-ci.yml'
+permissions:
+  contents: read
+jobs:
+  typecheck-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard-react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Typecheck and produce embedded dashboard assets
+        run: npm run build
+      - name: Assert required bundle and stylesheet
+        run: |
+          test -s ../modules/react-dashboard.js
+          test -s ../modules/react-dashboard.css
+      - name: Upload build artifacts for independent review
+        uses: actions/upload-artifact@v4
+        with:
+          name: noventra-react-dashboard-build
+          path: |
+            modules/react-dashboard.js
+            modules/react-dashboard.css
