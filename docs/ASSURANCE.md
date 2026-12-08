@@ -1,3 +1,13 @@
+## Emerald Executive React Dashboard acceptance — 8 December 2026
+
+**Builder:** ChatGPT; **reviewer:** Pending independent assurance. **Gate: NOT VERIFIED / HOLD for `main`**.
+
+- **Scope:** React + TypeScript dashboard only. Emerald sidebar and executive light workspace; other HTML/JS modules, Supabase schemas, role checks, n8n and Auth unchanged. Existing `index.html` mounts React only at the home route and provides the same server-authorised metrics, role-filtered document/action summaries, and controlled navigation callbacks.
+- **Source truth:** The dashboard score is explicitly **CET/control effectiveness**, read from `get_phase9_dashboard_v1`. No overall compliance grade is manufactured. The trend is existing compliance activity (not inferred risk). "Milestones" reflect existing effective action due dates, **not** automatically detected BNM regulatory deadlines. Document review bars represent recorded clause review counts, not validated regulatory coverage.
+- **CI test:** GitHub Actions `48080878649` completed **success**, including TypeScript, Vite bundle and an actual Chromium smoke run on a synthetic preview: 4 KPI cards, three perspectives, six module cards, 3 synthetic source-linked findings, widget customisation/save, responsive 390px width and no browser exceptions. This checks the self-contained UI only.
+- **Integration:** React bundle, CSS and dependency lockfile are versioned on draft PR #5; the actual main GitHub Pages app remains unchanged. No secrets or service-role tokens were added to the browser.
+- **Independent acceptance STILL REQUIRED:** authenticated live `get_phase9_dashboard_v1` and layout-save RPC paths; full role & BU-denial test; navigate React → legacy Regulatory/Gaps/Remediation/CET and back; sign out/sign in; responsive browsers; keyboard accessibility; data isolation from client-facing trial. Do not merge or distribute independent trial access before PASS/PASS WITH CONDITIONS.
+
 # Noventra Development Assurance — Findings, Actions & Decisions
 
 Independent technical assurance of Noventra (GitHub, Supabase, n8n, live app).
