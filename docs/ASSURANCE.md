@@ -1,3 +1,15 @@
+## React Dashboard release decision — 8 Dec 2026 — PASS WITH CONDITIONS (internal live test only)
+
+**Owner-authorised scope:** Release the new React+TypeScript Dashboard on GitHub Pages `main` so existing **internal development test users** can sign in via the ordinary Noventra URL, while **all other modules retain the existing HTML/JS shell**. This is **not** approval for independent client access, production deployment, the BNM extraction quality gate or W0/G4 completion.
+
+**Gate rationale:** The previous implementation repeatedly failed to mount and silently fell back to the legacy dashboard. Investigated and fixed the React 19 IIFE's stray `process.env.NODE_ENV` reference using Vite's compile-time `define`; final built `modules/react-dashboard.js` has **zero unguarded `process.env` references**. Kept the original Noventra blue/white palette, native top header and existing bottom navigation, rather than a duplicate emerald sidebar. Host passes `embedded:true` and only existing authorised Supabase RPC output. Failed dashboard RPCs show unavailable state, **not sample KPIs**. Ensured React unmounts and user-specific view/state is cleared on sign-out.
+
+**Automated tests:** CI push run `48086324524` PASS — `tsc`, Vite bundle, Chromium synthetic 3-view UI smoke, and **mock-authenticated full `index.html` browser integration**: original header + dock visible, React mounted into home screen, Card and Intelligence switches, actual foreign-key link display, navigation React → existing Regulatory page → React, sign-out clearing React contents; no JS page errors. No new DB migration, new browser RPC or privileged key introduced. Versioned bundle, CSS and lockfile committed with host changes.
+
+**Conditions to verify in deployed `main`:** (1) a real existing internal user signs in, sees React Dashboard with actual `get_phase9_dashboard_v1` metrics, switches three views; (2) saved dashboard layout RPC and filters work; (3) navigation to Regulatory Library, Gap, Remediation and CET, and back, works; (4) sign out and account switch do not show another user's data; (5) roleless/BU role access regression and mobile/keyboard browser checks. Owner must not issue client trial accounts until independent G4 and tenant isolation PASS. Roll back to pre-React `main` commit if a critical defect appears.
+
+**Reviewer caveat:** Above is builder-generated CI and code inspection, **not an independent Claude security assessment**. Release gate is a narrow owner-authorised internal UX test with these conditions; platform-wide G4 remains HOLD.
+
 ## Emerald Executive React Dashboard acceptance — 8 December 2026
 
 **Builder:** ChatGPT; **reviewer:** Pending independent assurance. **Gate: NOT VERIFIED / HOLD for `main`**.
