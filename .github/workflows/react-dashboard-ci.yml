@@ -62,6 +62,40 @@ jobs:
           path: |
             modules/react-dashboard.js
             modules/react-dashboard.css
+      - name: Package integrated Noventra test build (internal only)
+        working-directory: .
+        run: |
+          mkdir -p /tmp/noventra-integrated-test/modules
+          cp index.html /tmp/noventra-integrated-test/index.html
+          cp modules/* /tmp/noventra-integrated-test/modules/
+          cat > /tmp/noventra-integrated-test/READ_ME_FIRST.txt <<'TXT'
+          NOVENTRA EMERALD REACT — INTERNAL INTEGRATED TEST BUILD
+
+          This build has the real legacy Noventra shell plus embedded React dashboard.
+          Open index.html locally, or serve the extracted folder with a static HTTP server.
+
+          A legitimate, previously provisioned INTERNAL DEVELOPMENT TEST LOGIN is required.
+          This bundle connects to the EXISTING DEV SUPABASE project and configured n8n routes.
+          Do not distribute this bundle or credentials to clients.
+          Do not enter confidential client files; the trial environment is NOT isolated.
+
+          TEST JOURNEY:
+          1. Sign in with a valid internal test account
+          2. Open Dashboard; confirm emerald React sidebar and same live metrics
+          3. Switch Data, Card, Intelligence views; verify correct records
+          4. Change reporting period and save/reload layout
+          5. Click Regulatory Library, Gap, Remediation, CET; return to Dashboard
+          6. Sign out, confirm access closed, test roleless/BU scope denial
+          7. Log bugs with screenshots; the new dashboard is not production-approved
+
+          Built from a DRAFT pull request. Existing production main remains unchanged.
+          TXT
+      - name: Upload internal integrated static test bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: noventra-emerald-integrated-test
+          path: /tmp/noventra-integrated-test/
+          if-no-files-found: error
       - name: Commit generated dashboard bundle and dependency lockfile to pilot branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/phase-react-dashboard-pilot'
         working-directory: .
