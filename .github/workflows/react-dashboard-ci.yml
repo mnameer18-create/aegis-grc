@@ -28,6 +28,8 @@ jobs:
         run: |
           test -s ../modules/react-dashboard.js
           test -s ../modules/react-dashboard.css
+      - name: Real Chromium smoke test (3 views, navigation, mobile)
+        run: npm run test:smoke
       - name: Capture synthetic preview screenshot
         run: |
           npm run dev -- --host 127.0.0.1 > /tmp/noventra-vite.log 2>&1 &
