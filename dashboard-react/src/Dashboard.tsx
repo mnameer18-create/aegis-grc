@@ -90,7 +90,7 @@ function DataView({data,items,onNavigate,can}:{data:DashboardProps['data'];items
     <div className="nr-attention-list">
       {([['Pending decisions','pending_decisions','gap'],['Overdue actions','overdue_actions','remediation'],['Evidence for review','evidence_review','remediation'],['Ineffective controls','cet_ineffective','cet']] as const).map(([title,key,page])=>
        <button key={key} className="nr-attention-row" type="button" disabled={!can(page)} onClick={()=>onNavigate(page)}>
-         <span className="nr-attention-dot"/><span>{title}</span><strong>{number(m[key])}</strong><span>↗</span>
+         <span className="nr-attention-dot"/><span>{title}</span><strong>{number(key==='overdue_actions'?m.actions_overdue:key==='evidence_review'?m.evidence_pending:m[key])}</strong><span>↗</span>
        </button>)}
     </div>
    </section>
