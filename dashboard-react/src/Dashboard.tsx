@@ -1,176 +1,232 @@
-import { useMemo, useState } from 'react';
-import type { DashboardProps, Widget, WidgetSize, ModuleKey, ViewMode, DashboardMetrics, TrendPoint } from './types';
+import { useEffect, useMemo, useState } from 'react';
+import type {
+  DashboardProps, DashboardFilters, DashboardMetrics, ModuleKey, RegulatoryDocumentSummary,
+  RemediationSummary, TrendPoint, ViewMode, Widget, WidgetSize
+} from './types';
 
-const NAV: {page: ModuleKey; icon: string; title: string; description: string}[] = [
-  {page:'regulatory',icon:'▤',title:'Regulatory Library',description:'BNM source, clauses and applicability'},
-  {page:'gap',icon:'◇',title:'Gap Assessment',description:'Assess internal evidence against obligations'},
-  {page:'remediation',icon:'↗',title:'Remediation',description:'Actions, evidence, extensions and closure'},
-  {page:'cet',icon:'◎',title:'Control Testing',description:'Independent test results and effectiveness'},
-  {page:'ai',icon:'✦',title:'Noventra Intelligence',description:'Grounded cross-module assistance'},
-  {page:'reports',icon:'▥',title:'Management Reporting',description:'Compliance reporting workspace'}
+const PAGE_ITEMS: Array<{page:ModuleKey;label:string;symbol:string;description:string}> = [
+ {page:'regulatory',label:'Regulatory Library',symbol:'▤',description:'Policy documents and clauses'},
+ {page:'gap',label:'Gap Assessment',symbol:'◎',description:'Assessment and evidence'},
+ {page:'remediation',label:'Findings & Remediation',symbol:'▣',description:'Corrective actions'},
+ {page:'cet',label:'Control Effectiveness',symbol:'◇',description:'Testing and assurance'},
+ {page:'ai',label:'Noventra Intelligence',symbol:'✦',description:'AI-assisted analysis'},
+ {page:'reports',label:'Reporting & Insights',symbol:'▥',description:'Management reporting'}
 ];
-const VIEWS: {id:ViewMode; label:string; icon:string}[] = [
-  {id:'data',label:'Data View',icon:'▦'},
-  {id:'cards',label:'Card View',icon:'▤'},
-  {id:'intelligence',label:'Intelligence View',icon:'✧'}
-];
-const FALLBACK_CATALOG = [
-  ['regulatory_requirements','Regulatory requirements','regulatory'],
-  ['gap_findings','Gap findings','gap'],
-  ['remediation_actions','Remediation actions','remediation'],
-  ['cet_effectiveness','CET effectiveness','cet'],
-  ['pending_decisions','Pending decisions','gap'],
-  ['overdue_actions','Overdue actions','remediation'],
-  ['evidence_review','Evidence review','remediation'],
-  ['compliance_trend','Compliance trend','gap']
-] as const;
-const cardMap: Record<string,ModuleKey> = {
- regulatory_requirements:'regulatory',gap_findings:'gap',remediation_actions:'remediation',
- cet_effectiveness:'cet',pending_decisions:'gap',overdue_actions:'remediation',evidence_review:'remediation',compliance_trend:'gap'
+const WIDGET_NAMES:Record<string,string>={
+ regulatory_requirements:'Regulatory requirements',gap_findings:'Gap findings',
+ remediation_actions:'Remediation actions',cet_effectiveness:'CET effectiveness',
+ pending_decisions:'Pending decisions',overdue_actions:'Overdue actions',
+ evidence_review:'Evidence review',compliance_trend:'Compliance trend'
 };
-function number(value: unknown): string {
- return typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString('en-MY') : '—';
+const numeric=(x:unknown):number|undefined=>typeof x==='number'&&Number.isFinite(x)?x:undefined;
+const pretty=(x:unknown):string=>numeric(x)===undefined?'—':Number(x).toLocaleString('en-MY');
+const clamp=(x:number):number=>Math.min(100,Math.max(0,x));
+const canUse=(permissions:string[],page:ModuleKey):boolean=>permissions.includes('page:'+page);
+function targetForWidget(key:string):ModuleKey{
+ return key==='regulatory_requirements'?'regulatory':
+        key==='cet_effectiveness'?'cet':
+        key==='remediation_actions'||key==='overdue_actions'||key==='evidence_review'?'remediation':'gap';
 }
-function metric(value: unknown): number { return typeof value === 'number' && Number.isFinite(value) ? value : 0; }
-function metricSubtitle(key:string,m:DashboardMetrics):string {
- switch(key){
-  case 'regulatory_requirements':return number(m.regulatory_pending)+' pending classification or review';
-  case 'gap_findings':return number(m.gap_compliant)+' compliant · '+number(m.gap_partial)+' partial · '+number(m.gap_non_compliant)+' gaps';
-  case 'remediation_actions':return number(m.actions_closed)+' verified closed';
-  case 'cet_effectiveness':return number(m.cet_ineffective)+' ineffective · '+number(m.cet_score)+'% score';
-  case 'pending_decisions':return 'Human review required';
-  case 'overdue_actions':return 'Past effective due date';
-  case 'evidence_review':return 'Awaiting evidence validation';
-  default:return 'Source-linked live records';
- }
+function pct(n:number|undefined,d:number|undefined):number|undefined{
+ return n!==undefined&&d!==undefined&&d>0?clamp(n/d*100):undefined;
 }
-function metricValue(key:string,m:DashboardMetrics):string {
- switch(key){
-  case 'regulatory_requirements':return number(m.regulatory_total);
-  case 'gap_findings':return number(m.gap_total);
-  case 'remediation_actions':return number(m.actions_open);
-  case 'cet_effectiveness':return number(m.cet_reviewed)+' / '+number(m.cet_total);
-  case 'pending_decisions':return number(m.pending_decisions);
-  case 'overdue_actions':return number(m.actions_overdue);
-  case 'evidence_review':return number(m.evidence_pending);
-  default:return '—';
- }
+function shortDate(raw?:string):string{
+ if(!raw)return 'Date not set';
+ const d=new Date(raw+'T12:00:00');
+ return Number.isNaN(d.getTime())?raw:d.toLocaleDateString('en-MY',{day:'2-digit',month:'short',year:'numeric'});
 }
-function Trend({data}:{data:TrendPoint[]}){
- const max=Math.max(1,...data.map(t=>metric(t.findings)+metric(t.actions)));
- if(!data.length)return <div className="nr-empty">No trend data available for this reporting period.</div>;
- return <div className="nr-trend" role="img" aria-label="Monthly trend of findings and remediation actions">
-  <div className="nr-trend-bars">{data.map((p,i)=>{const v=metric(p.findings)+metric(p.actions);return <div key={i} className="nr-trend-cell" title={p.month+': '+v+' records'}>
-   <span className="nr-bar" style={{height:Math.max(2,(v/max)*100)+'%'}} /><span className="nr-trend-month">{p.month}</span>
-  </div>})}</div><div className="nr-muted">Findings and remediation actions created by month</div></div>;
-}
-function Stat({label,value,detail,accent,onClick}:{label:string;value:string;detail:string;accent:string;onClick?:()=>void}){
- return <button className="nr-stat" type="button" onClick={onClick} disabled={!onClick}>
-   <span className={'nr-stat-icon nr-'+accent}>{accent==='blue'?'▧':accent==='amber'?'◷':accent==='violet'?'◇':'◎'}</span>
-   <span className="nr-stat-label">{label}</span><strong className="nr-stat-value">{value}</strong>
-   <span className="nr-stat-detail">{detail}</span>
- </button>;
-}
-function DataView({data,items,onNavigate,can,previewMode}:{data:DashboardProps['data'];items:Widget[];onNavigate:DashboardProps['onNavigate'];can:(page:ModuleKey)=>boolean;previewMode:boolean}){
- const m=data.metrics||{};
- return <div className="nr-data-view">
-  <div className="nr-stat-grid">
-   <Stat label="Regulatory requirements" value={number(m.regulatory_total)} detail={metricSubtitle('regulatory_requirements',m)} accent="blue" onClick={can('regulatory')?()=>onNavigate('regulatory'):undefined}/>
-   <Stat label="Gap findings" value={number(m.gap_total)} detail={metricSubtitle('gap_findings',m)} accent="violet" onClick={can('gap')?()=>onNavigate('gap'):undefined}/>
-   <Stat label="Open remediation" value={number(m.actions_open)} detail={metricSubtitle('remediation_actions',m)} accent="amber" onClick={can('remediation')?()=>onNavigate('remediation'):undefined}/>
-   <Stat label="CET reviewed" value={number(m.cet_reviewed)+' / '+number(m.cet_total)} detail={metricSubtitle('cet_effectiveness',m)} accent="green" onClick={can('cet')?()=>onNavigate('cet'):undefined}/>
-  </div>
-  <div className="nr-data-columns">
-   <section className="nr-panel nr-trend-panel">
-    <div className="nr-panel-head"><div><div className="nr-overline">OVERVIEW</div><h3>Compliance activity</h3><p>Live records over the selected period</p></div><span className="nr-mini-tag">{previewMode?'Illustrative data':'Source-backed'}</span></div>
-    <Trend data={data.trend||[]}/>
-   </section>
-   <section className="nr-panel">
-    <div className="nr-panel-head"><div><div className="nr-overline">ACTION CENTRE</div><h3>Needs attention</h3><p>Review and follow up on open work</p></div></div>
-    <div className="nr-attention-list">
-      {([['Pending decisions','pending_decisions','gap'],['Overdue actions','overdue_actions','remediation'],['Evidence for review','evidence_review','remediation'],['Ineffective controls','cet_ineffective','cet']] as const).map(([title,key,page])=>
-       <button key={key} className="nr-attention-row" type="button" disabled={!can(page)} onClick={()=>onNavigate(page)}>
-         <span className="nr-attention-dot"/><span>{title}</span><strong>{number(key==='overdue_actions'?m.actions_overdue:key==='evidence_review'?m.evidence_pending:m[key])}</strong><span>↗</span>
-       </button>)}
-    </div>
-   </section>
-  </div>
-  <section className="nr-panel"><div className="nr-panel-head"><div><div className="nr-overline">PERSONAL WORKSPACE</div><h3>Selected dashboard widgets</h3><p>Uses your existing saved dashboard layout</p></div></div>
-   <div className="nr-widget-grid">{items.filter(w=>w.widget_key!=='compliance_trend').map(w=>{
-    const k=w.widget_key, page=cardMap[k],catalog=data.catalog?.find(c=>c.widget_key===k);
-    return <button className="nr-mini-widget" type="button" key={k} disabled={!page||!can(page)} onClick={()=>page&&onNavigate(page)}>
-      <span>{catalog?.name||FALLBACK_CATALOG.find(c=>c[0]===k)?.[1]||k}</span><strong>{metricValue(k,m)}</strong><small>{metricSubtitle(k,m)}</small>
-    </button>
-   })}</div>
-  </section>
+function TrendChart({trend}:{trend:TrendPoint[]}){
+ const values=trend.map(x=>(numeric(x.findings)||0)+(numeric(x.actions)||0));
+ if(!trend.length)return <div className="ne-empty">No compliance activity recorded for this period.</div>;
+ const width=720,height=175,pad=18,max=Math.max(1,...values);
+ const points=values.map((v,i)=>{
+   const x=pad+(i*(width-2*pad)/Math.max(1,values.length-1));
+   return [x,height-pad-v/max*(height-45)] as const;
+ });
+ const path=points.map(([x,y])=>x+','+y).join(' ');
+ const area=pad+','+(height-pad)+' '+path+' '+(width-pad)+','+(height-pad);
+ return <div className="ne-chart" role="img" aria-label="Monthly findings and actions created, by month">
+  <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+   <defs><linearGradient id="neTrendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#71bda3" stopOpacity=".27"/><stop offset="100%" stopColor="#71bda3" stopOpacity=".01"/></linearGradient></defs>
+   {[0.25,0.5,0.75,1].map(f=><line key={f} x1={pad} x2={width-pad} y1={(height-pad)-(height-45)*f} y2={(height-pad)-(height-45)*f} stroke="#e2eae6" strokeDasharray="4 5"/>)}
+   <polygon points={area} fill="url(#neTrendFill)"/>
+   <polyline points={path} fill="none" stroke="#128c65" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
+   {points.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" fill="#fff" stroke="#128c65" strokeWidth="2.5" vectorEffect="non-scaling-stroke"/>)}
+  </svg>
+  <div className="ne-chart-axis">{trend.map((t,i)=><span key={i}>{t.month}</span>)}</div>
  </div>;
 }
-function CardView({data,onNavigate,can}:{data:DashboardProps['data'];onNavigate:DashboardProps['onNavigate'];can:(p:ModuleKey)=>boolean}){
- const m=data.metrics||{};
- const entries=[
-  {page:'regulatory' as ModuleKey,count:number(m.regulatory_total),secondary:'Regulatory requirements',detail:number(m.regulatory_pending)+' pending review',tone:'blue'},
-  {page:'gap' as ModuleKey,count:number(m.gap_total),secondary:'Gap findings',detail:number(m.gap_non_compliant)+' non-compliant',tone:'violet'},
-  {page:'remediation' as ModuleKey,count:number(m.actions_open),secondary:'Open actions',detail:number(m.actions_overdue)+' overdue',tone:'amber'},
-  {page:'cet' as ModuleKey,count:number(m.cet_reviewed),secondary:'CET items reviewed',detail:number(m.cet_ineffective)+' ineffective',tone:'green'},
-  {page:'ai' as ModuleKey,count:'✦',secondary:'Grounded intelligence',detail:'Citations and human decisions',tone:'violet'},
-  {page:'reports' as ModuleKey,count:'▥',secondary:'Management oversight',detail:'Reporting workspace',tone:'blue'},
- ];
- return <div className="nr-card-grid">{entries.filter(e=>can(e.page)).map(e=>{
-  const nav=NAV.find(n=>n.page===e.page)!;
-  return <button className="nr-module-card" type="button" key={e.page} onClick={()=>onNavigate(e.page)}>
-   <div className="nr-module-top"><span className={'nr-module-icon nr-'+e.tone}>{nav.icon}</span><span className="nr-module-link">↗</span></div>
-   <span className="nr-module-name">{nav.title}</span><strong className="nr-module-value">{e.count}</strong><span className="nr-module-secondary">{e.secondary}</span>
-   <div className="nr-module-bottom">{e.detail}</div>
-  </button>
- })}</div>;
+function Gauge({score,label}:{score:number|undefined;label:string}){
+ const shown=score===undefined?'—':score.toFixed(1)+'%';
+ return <div className="ne-health-gauge" style={{'--ne-score':(score===undefined?0:clamp(score))+'%'} as React.CSSProperties}>
+  <div className="ne-gauge-center"><strong>{shown}</strong><span>{label}</span></div>
+ </div>;
 }
-function IntelligenceView({relationships,onNavigate,can}:{relationships:DashboardProps['relationships'];onNavigate:DashboardProps['onNavigate'];can:(p:ModuleKey)=>boolean}){
- if(!can('regulatory')||!can('gap'))return <section className="nr-panel nr-empty">Your assigned role does not permit cross-module source relationships.</section>;
- return <section className="nr-panel nr-intel-panel">
-  <div className="nr-panel-head"><div><div className="nr-overline">NOVENTRA INTELLIGENCE</div><h3>Connected compliance relationships</h3><p>Real clause-to-finding references; no AI-generated links</p></div><span className="nr-mini-tag">{relationships.length} verified database links</span></div>
-  {!relationships.length?<div className="nr-empty">No matching linked regulatory findings are available in the currently loaded records. An empty graph is more accurate than invented relationships.</div>:
-  <div className="nr-relationships">{relationships.slice(0,12).map((r,i)=><div className="nr-relationship" key={(r.finding.id||'finding')+i}>
-    <button type="button" className="nr-node nr-node-reg" onClick={()=>onNavigate('regulatory')}><span>REGULATORY REQUIREMENT</span><strong>{r.clause.document_title||'Policy Document'}</strong><small>Clause {r.clause.clause_number||'—'} · {r.clause.classification||'S/G unverified'}</small></button>
-    <span className="nr-connector" aria-hidden="true">⟶</span>
-    <button type="button" className="nr-node nr-node-gap" onClick={()=>onNavigate('gap')}><span>ASSESSMENT FINDING</span><strong>{r.finding.finding_summary||'Linked finding'}</strong><small>{r.finding.status||'Pending review'} · {r.finding.outcome||'No verdict'}</small></button>
-   </div>)}</div>}
-   <p className="nr-muted nr-intel-note">Full interactive graph expansion, control mapping and pan/zoom are later milestones. Existing clause text must still be verified against the regulator's source PDFs.</p>
+function Sidebar({permissions,onNavigate,onSignOut}:{permissions:string[];onNavigate:(p:ModuleKey)=>void;onSignOut?:()=>void}){
+ return <aside className="ne-sidebar" aria-label="Noventra dashboard navigation">
+  <div className="ne-logo"><div className="ne-logo-mark">N</div><div><strong>Noventra</strong><small>AI-Powered GRC</small></div></div>
+  <div className="ne-nav-caption">WORKSPACE</div>
+  <button type="button" className="ne-nav-entry active" aria-current="page"><span>⌂</span> Command Centre</button>
+  {PAGE_ITEMS.filter(i=>canUse(permissions,i.page)).map(i=>
+   <button type="button" className="ne-nav-entry" key={i.page} onClick={()=>onNavigate(i.page)} title={i.description}><span>{i.symbol}</span>{i.label}</button>
+  )}
+  <div className="ne-side-spacer"/>
+  <div className="ne-side-identity"><span className="ne-id-icon">✓</span><span>Permission-controlled<br/>Compliance workspace</span></div>
+  {onSignOut&&<button type="button" className="ne-side-exit" onClick={onSignOut}>↪ Sign out</button>}
+  <div className="ne-sidebar-foot">NOVENTRA · GOVERNED INTELLIGENCE</div>
+ </aside>;
+}
+function Kpi({title,value,detail,tone,symbol,onClick}:{title:string;value:string;detail:string;tone:string;symbol:string;onClick?:()=>void}){
+ return <button className={'ne-kpi ne-kpi-'+tone} type="button" onClick={onClick} disabled={!onClick}>
+  <span className="ne-kpi-symbol">{symbol}</span><span className="ne-kpi-main"><span className="ne-kpi-title">{title}</span><strong>{value}</strong><small>{detail}</small></span><span className="ne-kpi-arrow">↗</span>
+ </button>;
+}
+function Milestones({actions,onNavigate,can}:{actions:RemediationSummary[];onNavigate:(p:ModuleKey)=>void;can:boolean}){
+ const list=actions.filter(x=>x.revised_due_date||x.due_date).sort((a,b)=>
+  String(a.revised_due_date||a.due_date).localeCompare(String(b.revised_due_date||b.due_date))).slice(0,4);
+ return <section className="ne-panel ne-milestones">
+  <div className="ne-panel-head"><div><span className="ne-overline">UPCOMING</span><h3>Compliance milestones</h3></div>{can&&<button type="button" className="ne-text-link" onClick={()=>onNavigate('remediation')}>View all →</button>}</div>
+  {list.length?<div className="ne-milestone-track">{list.map((x,i)=><button className="ne-milestone" type="button" key={x.id||i} disabled={!can} onClick={()=>onNavigate('remediation')}>
+   <span className="ne-milestone-node">{i+1}</span><strong>{x.action_title||'Remediation action'}</strong>
+   <span>{shortDate(x.revised_due_date||x.due_date)}</span>
+   <small>{x.status||'Status not set'}</small>
+  </button>)}</div>:<div className="ne-empty">No dated remediation milestones in your authorised records.</div>}
+  <p className="ne-caption">Shows recorded remediation due dates, not inferred BNM regulatory deadlines.</p>
  </section>;
 }
-export default function Dashboard({data,relationships,permissions,roleLabel,onNavigate,onRefresh,onSave,onChangeLayout,onApplyFilters,initialView='data',previewMode=false}:DashboardProps){
+function BnmCoverage({documents,onNavigate,can}:{documents:RegulatoryDocumentSummary[];onNavigate:(p:ModuleKey)=>void;can:boolean}){
+ const docs=documents.filter(x=>!x.is_test_data).slice(0,5);
+ return <section className="ne-panel ne-coverage">
+  <div className="ne-panel-head"><div><span className="ne-overline">REGULATORY LIBRARY</span><h3>Document review coverage</h3></div>{can&&<button className="ne-text-link" type="button" onClick={()=>onNavigate('regulatory')}>Library →</button>}</div>
+  {docs.length?docs.map((d,i)=>{
+   const total=numeric(d.clause_count), pending=numeric(d.pending_review_count);
+   const score=total===undefined||pending===undefined?undefined:pct(Math.max(0,total-pending),total);
+   return <button type="button" key={d.id||i} className="ne-coverage-line" disabled={!can} onClick={()=>onNavigate('regulatory')}>
+    <span className="ne-coverage-label">{d.title||'Untitled Policy Document'}</span>
+    <span className="ne-coverage-track"><i style={{width:(score||0)+'%'}}/></span>
+    <span className="ne-coverage-percent">{score===undefined?'—':Math.round(score)+'%'}</span>
+   </button>;
+  }):<div className="ne-empty">No reviewed source records available.</div>}
+  <p className="ne-caption">Progress reflects recorded clause review, not regulatory compliance or verified source completeness.</p>
+ </section>;
+}
+function ActionList({actions,metrics,onNavigate,can}:{actions:RemediationSummary[];metrics:DashboardMetrics;onNavigate:(p:ModuleKey)=>void;can:boolean}){
+ const top=actions.filter(x=>!['closed','validated','completed'].includes(String(x.status||'').toLowerCase())).slice(0,4);
+ return <section className="ne-panel ne-priorities">
+  <div className="ne-panel-head"><div><span className="ne-overline">ACTION MANAGEMENT</span><h3>Remediation priorities</h3></div>{can&&<button className="ne-text-link" type="button" onClick={()=>onNavigate('remediation')}>View all →</button>}</div>
+  {top.length?<div className="ne-priority-list">{top.map((a,i)=>{
+   const severity=String(a.severity||a.priority||'open').toLowerCase();
+   const label=severity.includes('high')||severity.includes('critical')?'High':severity.includes('medium')?'Medium':severity.includes('low')?'Low':'Open';
+   return <button type="button" key={a.id||i} className="ne-priority-line" disabled={!can} onClick={()=>onNavigate('remediation')}><span className={'ne-severity ne-severity-'+label.toLowerCase()}>{label}</span><span>{a.action_title||'Remediation action'}</span><small>{shortDate(a.revised_due_date||a.due_date)}</small></button>;
+  })}</div>:<div className="ne-empty">{pretty(metrics.actions_open)} actions open · individual priority records unavailable in this view.</div>}
+ </section>;
+}
+function DataView({data,documents,actions,onNavigate,can,previewMode}:{data:DashboardProps['data'];documents:RegulatoryDocumentSummary[];actions:RemediationSummary[];onNavigate:(p:ModuleKey)=>void;can:(p:ModuleKey)=>boolean;previewMode:boolean}){
+ const m=data.metrics||{};
+ const score=numeric(m.cet_score);
+ return <div className="ne-data-view">
+  <div className="ne-primary-panels">
+   <section className="ne-panel ne-score-panel">
+    <div className="ne-panel-head"><div><span className="ne-overline">CONTROL ASSURANCE</span><h3>Control effectiveness score</h3></div><span title="From the existing CET score metric, not a universal compliance score" className="ne-info">ⓘ</span></div>
+    <div className="ne-score-content"><Gauge score={score} label="CET score"/><div className="ne-score-side"><strong>{pretty(m.cet_reviewed)} / {pretty(m.cet_total)}</strong><span>controls reviewed</span><div className="ne-score-divider"/><strong>{pretty(m.cet_ineffective)}</strong><span>ineffective controls</span></div></div>
+    <div className="ne-score-foot">A measurable control-assurance signal, with human review retained.</div>
+   </section>
+   <section className="ne-panel ne-trend-panel"><div className="ne-panel-head"><div><span className="ne-overline">MOVEMENT</span><h3>Compliance activity trend</h3></div><span className="ne-subtle-chip">{previewMode?'Demo trends':'Recorded activity'}</span></div>
+    <TrendChart trend={data.trend||[]}/>
+   </section>
+  </div>
+  <Milestones actions={actions} onNavigate={onNavigate} can={can('remediation')}/>
+  <div className="ne-secondary-panels">
+   <ActionList actions={actions} metrics={m} onNavigate={onNavigate} can={can('remediation')}/>
+   <section className="ne-panel ne-readiness"><div className="ne-panel-head"><div><span className="ne-overline">REVIEW QUEUE</span><h3>Audit readiness signals</h3></div></div>
+    <div className="ne-readiness-stat"><div><strong>{pretty(m.pending_decisions)}</strong><span>Pending decisions</span></div><div><strong>{pretty(m.evidence_pending)}</strong><span>Evidence to review</span></div><div><strong>{pretty(m.actions_overdue)}</strong><span>Overdue actions</span></div></div>
+    <p className="ne-caption">Operational indicators only; not a certified audit-readiness rating.</p>
+   </section>
+   <BnmCoverage documents={documents} onNavigate={onNavigate} can={can('regulatory')}/>
+  </div>
+ </div>;
+}
+function CardView({data,documents,onNavigate,can}:{data:DashboardProps['data'];documents:RegulatoryDocumentSummary[];onNavigate:(p:ModuleKey)=>void;can:(p:ModuleKey)=>boolean}){
+ const m=data.metrics||{};
+ const cards=[
+  {page:'regulatory' as ModuleKey,icon:'▤',title:'Regulatory Library',value:pretty(m.regulatory_total),note:pretty(documents.length)+' available document records'},
+  {page:'gap' as ModuleKey,icon:'◎',title:'Gap Assessment',value:pretty(m.gap_total),note:pretty(m.gap_pending)+' pending review'},
+  {page:'remediation' as ModuleKey,icon:'↗',title:'Remediation',value:pretty(m.actions_open),note:pretty(m.actions_overdue)+' overdue actions'},
+  {page:'cet' as ModuleKey,icon:'◇',title:'Control Effectiveness',value:pretty(m.cet_reviewed),note:pretty(m.cet_ineffective)+' ineffective tests'},
+  {page:'ai' as ModuleKey,icon:'✦',title:'Noventra Intelligence',value:'AI',note:'Source-grounded assistance'},
+  {page:'reports' as ModuleKey,icon:'▥',title:'Management Reporting',value:'↗',note:'Open authorised reports'}
+ ];
+ return <div className="ne-card-view">{cards.filter(c=>can(c.page)).map(c=><button type="button" className="ne-module-card ne-panel" key={c.page} onClick={()=>onNavigate(c.page)}>
+  <div className="ne-module-icon">{c.icon}</div><div className="ne-module-name">{c.title}</div><strong>{c.value}</strong><span>{c.note}</span><div className="ne-module-bottom">Open workspace <b>↗</b></div>
+ </button>)}</div>;
+}
+function IntelligenceView({relationships,onNavigate,can}:{relationships:DashboardProps['relationships'];onNavigate:(p:ModuleKey)=>void;can:(p:ModuleKey)=>boolean}){
+ return <div className="ne-intelligence-view">
+  <section className="ne-panel"><div className="ne-panel-head"><div><span className="ne-overline">SOURCE-LINKED INTELLIGENCE</span><h3>Regulation to finding relationships</h3></div><span className="ne-subtle-chip">{relationships.length} database links</span></div>
+  {!can('regulatory')||!can('gap')?<div className="ne-empty">Your assigned role cannot view this cross-module relationship.</div>:!relationships.length?<div className="ne-empty">No source-linked relationships are available in your authorised records.</div>:<div className="ne-link-list">{relationships.slice(0,12).map((r,i)=><div className="ne-linked-row" key={r.finding.id||i}>
+   <button type="button" onClick={()=>onNavigate('regulatory')}><small>BNM REGULATORY SOURCE</small><strong>{r.clause.document_title||'Policy Document'}</strong><span>Clause {r.clause.clause_number||'—'} · {r.clause.classification||'Classification pending'}</span></button>
+   <span className="ne-link-arrow">⟶</span>
+   <button type="button" onClick={()=>onNavigate('gap')}><small>LINKED ASSESSMENT</small><strong>{r.finding.finding_summary||'Gap finding'}</strong><span>{r.finding.status||'Pending review'}</span></button>
+  </div>)}</div>}
+  <p className="ne-caption">These links come from recorded foreign keys. Regulatory text and source hierarchy still require verification.</p></section>
+ </div>;
+}
+export default function Dashboard({
+ data,relationships,permissions,roleLabel,onNavigate,onRefresh,onSave,onChangeLayout,onApplyFilters,
+ regulatoryDocuments=[],remediationActions=[],onSignOut,initialView='data',previewMode=false
+}:DashboardProps){
  const [view,setView]=useState<ViewMode>(initialView);
- const [editing,setEditing]=useState(false);
- const [busy,setBusy]=useState(false);
- const [error,setError]=useState('');
- const [items,setItems]=useState<Widget[]>(data.items?.length?data.items:[]);
- const [filters,setFilters]=useState(data.filters||{period_days:365,business_unit:''});
+ const [editing,setEditing]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [items,setItems]=useState<Widget[]>(data.items||[]);
+ const [filters,setFilters]=useState<DashboardFilters>(data.filters||{period_days:365,business_unit:''});
  const [name,setName]=useState(data.active_layout?.name||'My dashboard');
- const can=(page:ModuleKey)=>permissions.includes('page:'+page);
- const allowedItems=useMemo(()=>items.filter(x=>!cardMap[x.widget_key]||can(cardMap[x.widget_key])),[items,permissions]);
- const attention=metric(data.metrics?.pending_decisions)+metric(data.metrics?.actions_overdue)+metric(data.metrics?.cet_ineffective);
- const hasData=!data.loadError&&Boolean(data.metrics);
- const handleRefresh=async()=>{setBusy(true);setError('');try{await onRefresh()}catch(e){setError(e instanceof Error?e.message:'Refresh failed')}finally{setBusy(false)}};
- const handleFilter=async()=>{setBusy(true);setError('');try{await onApplyFilters(filters)}catch(e){setError(e instanceof Error?e.message:'Filter failed')}finally{setBusy(false)}};
- const handleSave=async()=>{setBusy(true);setError('');try{await onSave({name:name.trim()||'My dashboard',is_default:Boolean(data.active_layout?.is_default),items:items.filter(w=>(data.catalog||[]).some(c=>c.widget_key===w.widget_key)),filters});setEditing(false)}catch(e){setError(e instanceof Error?e.message:'Save failed')}finally{setBusy(false)}};
- const changeItem=(key:string,action:'toggle'|'up'|'down'|'size')=>{
-  setItems(current=>{
-   const arr=current.map(i=>({...i})),idx=arr.findIndex(i=>i.widget_key===key);
-   if(action==='toggle')return idx<0?[...arr,{widget_key:key,size:'compact'}]:arr.filter(i=>i.widget_key!==key);
-   if(idx<0)return arr;
-   if(action==='size'){const sizes:WidgetSize[]=['compact','wide','full'];arr[idx].size=sizes[(sizes.indexOf(arr[idx].size)+1)%sizes.length];return arr;}
-   const to=idx+(action==='up'?-1:1);if(to<0||to>=arr.length)return arr;
-   [arr[idx],arr[to]]=[arr[to],arr[idx]];return arr;
-  });
- };
- return <div className="nr-dashboard">
-  <div className="nr-topline"><span className="nr-pill"><i/>NOVENTRA COMPLIANCE</span><span className="nr-role">{roleLabel||'Authorised workspace'} · Malaysia</span></div>
-  <header className="nr-heading"><div><div className="nr-overline">YOUR COMPLIANCE COMMAND CENTRE</div><h1>Control the complexity.<br/><em>See the whole picture.</em></h1><p>One connected view of regulatory obligations, assessments, remediation and control effectiveness.</p></div><button className="nr-refresh" type="button" disabled={busy} onClick={handleRefresh}>⟳ <span>{busy?'Refreshing':previewMode?'Refresh preview':'Refresh live data'}</span></button></header>
-  <div className="nr-hero"><div><div className="nr-overline">NOVENTRA INTELLIGENCE BRIEF</div><h2>{hasData?attention+' items need your attention':'Live compliance data unavailable'}</h2><p>{hasData?<>{number(data.metrics?.pending_decisions)} pending decisions, {number(data.metrics?.actions_overdue)} overdue actions and {number(data.metrics?.cet_ineffective)} ineffective controls.</>:'No demonstration figures are substituted for unavailable live data.'}</p></div><div className="nr-orbit" aria-hidden="true"><div className="nr-orbit-inner">N</div></div></div>
-  <div className="nr-toolbar"><div className="nr-segments" role="group" aria-label="Dashboard view">{VIEWS.map(v=><button key={v.id} aria-pressed={view===v.id} className={view===v.id?'active':''} type="button" onClick={()=>setView(v.id)}><span>{v.icon}</span>{v.label}</button>)}</div><div className="nr-toolbar-actions"><span className="nr-live-label"><i/>{previewMode?'Synthetic preview data':hasData?'Connected to live records':'Connection requires attention'}</span><button type="button" onClick={()=>setEditing(!editing)} className={editing?'nr-outline active':'nr-outline'}>⚙ Customize</button></div></div>
-  {(error||data.loadError)&&<div className="nr-alert" role="alert">{error||'Dashboard API unavailable. Existing records are not displayed as synthetic figures.'}<button type="button" onClick={handleRefresh}>Retry</button></div>}
-  {editing&&<section className="nr-panel nr-customize"><div className="nr-panel-head"><div><div className="nr-overline">PERSONALISATION</div><h3>Configure your dashboard</h3></div></div><div className="nr-config-grid"><label>Layout name<input value={name} onChange={e=>setName(e.target.value)}/></label><label>Reporting period<select value={filters.period_days||365} onChange={e=>setFilters({...filters,period_days:Number(e.target.value)})}>{[30,90,365,3650].map(v=><option value={v} key={v}>{v===3650?'All available':v+' days'}</option>)}</select></label><label>Business unit filter<input value={filters.business_unit||''} onChange={e=>setFilters({...filters,business_unit:e.target.value})} placeholder="All business units"/></label></div><div className="nr-widget-options">{(data.catalog||FALLBACK_CATALOG.map(([key,title])=>({widget_key:key,name:title}))).map(c=><div key={c.widget_key} className="nr-widget-option"><span>{c.name}</span><div><button type="button" onClick={()=>changeItem(c.widget_key,'up')} aria-label={'Move '+c.name+' up'}>↑</button><button type="button" onClick={()=>changeItem(c.widget_key,'down')} aria-label={'Move '+c.name+' down'}>↓</button><button type="button" onClick={()=>changeItem(c.widget_key,'size')}>Size</button><button type="button" onClick={()=>changeItem(c.widget_key,'toggle')}>{items.some(i=>i.widget_key===c.widget_key)?'Remove':'Add'}</button></div></div>)}</div><div className="nr-config-footer"><button className="nr-outline" type="button" onClick={handleFilter} disabled={busy}>Apply filters</button><button className="nr-primary" type="button" onClick={handleSave} disabled={busy}>Save layout</button></div></section>}
-  <div className="nr-body">{!hasData?<section className="nr-panel nr-empty">Sign in with an authorised Noventra role and refresh to load the current dashboard. No sample KPIs are presented as real.</section>:view==='data'?<DataView data={data} items={allowedItems} onNavigate={onNavigate} can={can} previewMode={previewMode}/>:view==='cards'?<CardView data={data} onNavigate={onNavigate} can={can}/>:<IntelligenceView relationships={relationships} onNavigate={onNavigate} can={can}/>}</div>
-  <div className="nr-footer"><span>Noventra · Powered by AI</span><span>Controlled decisions remain with authorised people.</span></div>
-  {(data.layouts?.length||0)>0&&<div className="nr-layout-switch"><label>Saved layout <select value={data.active_layout?.id||''} onChange={e=>onChangeLayout(e.target.value||null)}><option value="">Default</option>{data.layouts?.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>}
+ useEffect(()=>{setItems(data.items||[])},[data.items]);
+ useEffect(()=>{setFilters(data.filters||{period_days:365,business_unit:''})},[data.filters]);
+ const can=(page:ModuleKey)=>canUse(permissions,page);
+ const hasData=!data.loadError&&!!data.metrics;
+ const m=data.metrics||{};
+ const grouped=useMemo(()=>[numeric(m.pending_decisions),numeric(m.actions_overdue),numeric(m.cet_ineffective)], [m.pending_decisions,m.actions_overdue,m.cet_ineffective]);
+ const issueCount=grouped.every(x=>x!==undefined)?grouped.reduce<number>((a,x)=>a+(x||0),0):undefined;
+ const run=async(action:()=>Promise<void>)=>{setBusy(true);setError('');try{await action()}catch(e){setError(e instanceof Error?e.message:'Operation failed')}finally{setBusy(false)}};
+ const change=(key:string,action:'toggle'|'up'|'down'|'size')=>setItems(current=>{
+  const next=current.map(x=>({...x})),i=next.findIndex(x=>x.widget_key===key);
+  if(action==='toggle')return i<0?[...next,{widget_key:key,size:'compact'}]:next.filter(x=>x.widget_key!==key);
+  if(i<0)return next;
+  if(action==='size'){const sizes:WidgetSize[]=['compact','wide','full'];next[i].size=sizes[(sizes.indexOf(next[i].size)+1)%sizes.length];return next;}
+  const to=i+(action==='up'?-1:1);if(to<0||to>=next.length)return next;[next[i],next[to]]=[next[to],next[i]];return next;
+ });
+ const availableWidgets=(data.catalog||Object.keys(WIDGET_NAMES).map(k=>({widget_key:k,name:WIDGET_NAMES[k]})))
+  .filter(w=>can(targetForWidget(w.widget_key)));
+ return <div className="ne-shell">
+  <Sidebar permissions={permissions} onNavigate={onNavigate} onSignOut={onSignOut}/>
+  <main className="ne-main">
+   <header className="ne-topbar"><div className="ne-topbar-breadcrumb"><span>GRC WORKSPACE</span><b>/</b> Compliance Command Centre</div><div className="ne-topbar-right"><span className="ne-org">▦ Noventra · Malaysia</span><span className="ne-role-badge">{roleLabel||'Compliance user'}</span></div></header>
+   <div className="ne-main-inner">
+    <div className="ne-heading"><div><span className="ne-overline">CONTROL CENTRE · REGULATORY COMPLIANCE</span><h1>GRC Command Centre</h1><p>Enterprise view of compliance, regulatory obligations and control performance.</p></div><div className="ne-heading-controls"><span className={'ne-live-marker'+(hasData?'':' offline')}>{previewMode?'SYNTHETIC PREVIEW':hasData?'LIVE AUTHORISED DATA':'DATA UNAVAILABLE'}</span><button type="button" className="ne-refresh" disabled={busy} onClick={()=>run(onRefresh)}>↻ Refresh</button></div></div>
+    {error&&<div className="ne-error" role="alert">{error}</div>}
+    {data.loadError&&<div className="ne-error" role="alert">Live dashboard metrics are unavailable. No fabricated figures are being substituted.</div>}
+    {hasData&&<div className="ne-kpi-grid">
+     <Kpi title="Regulatory Requirements" value={pretty(m.regulatory_total)} detail={pretty(m.regulatory_pending)+' pending review'} tone="emerald" symbol="▤" onClick={can('regulatory')?()=>onNavigate('regulatory'):undefined}/>
+     <Kpi title="Gap Findings" value={pretty(m.gap_total)} detail={pretty(m.gap_pending)+' awaiting decision'} tone="green" symbol="✓" onClick={can('gap')?()=>onNavigate('gap'):undefined}/>
+     <Kpi title="Open Remediation" value={pretty(m.actions_open)} detail={pretty(m.actions_overdue)+' overdue'} tone="amber" symbol="⚠" onClick={can('remediation')?()=>onNavigate('remediation'):undefined}/>
+     <Kpi title="Pending Decisions" value={pretty(m.pending_decisions)} detail={issueCount===undefined?'Human review required':pretty(issueCount)+' total attention signals'} tone="rose" symbol="◷" onClick={can('gap')?()=>onNavigate('gap'):undefined}/>
+    </div>}
+    <div className="ne-viewbar"><div className="ne-segment" role="group" aria-label="Dashboard perspective">
+     {(['data','cards','intelligence'] as ViewMode[]).map((v)=><button key={v} type="button" aria-pressed={view===v} className={view===v?'selected':''} onClick={()=>setView(v)}>{v==='data'?'▦ ':v==='cards'?'▤ ':'✧ '}{v==='data'?'Data View':v==='cards'?'Card View':'Intelligence View'}</button>)}
+    </div><div className="ne-viewtools"><button type="button" onClick={()=>setEditing(!editing)} className="ne-config-btn">⚙ Customize</button></div></div>
+    {editing&&<section className="ne-panel ne-customizer"><div className="ne-panel-head"><div><span className="ne-overline">MY DASHBOARD</span><h3>Customise layout and reporting period</h3></div></div>
+     <div className="ne-filter-grid"><label>Layout name<input value={name} onChange={e=>setName(e.target.value)}/></label><label>Reporting period<select value={filters.period_days||365} onChange={e=>setFilters({...filters,period_days:+e.target.value})}>{[30,90,365,3650].map(d=><option key={d} value={d}>{d===3650?'All available':d+' days'}</option>)}</select></label><label>Business unit<input value={filters.business_unit||''} onChange={e=>setFilters({...filters,business_unit:e.target.value})}/></label></div>
+     <div className="ne-options">{availableWidgets.map(w=><div className="ne-option" key={w.widget_key}><span>{w.name}</span><div><button type="button" onClick={()=>change(w.widget_key,'up')}>↑</button><button type="button" onClick={()=>change(w.widget_key,'down')}>↓</button><button type="button" onClick={()=>change(w.widget_key,'size')}>Size</button><button type="button" onClick={()=>change(w.widget_key,'toggle')}>{items.some(i=>i.widget_key===w.widget_key)?'Remove':'Add'}</button></div></div>)}</div>
+     <div className="ne-custom-actions"><button type="button" disabled={busy} onClick={()=>run(()=>onApplyFilters(filters))}>Apply filters</button><button type="button" disabled={busy} className="ne-save" onClick={()=>run(async()=>{await onSave({name:name.trim()||'My dashboard',is_default:Boolean(data.active_layout?.is_default),items:items.filter(i=>availableWidgets.some(w=>w.widget_key===i.widget_key)),filters});setEditing(false)})}>Save layout</button></div>
+    </section>}
+    {!hasData?<section className="ne-panel ne-empty">Dashboard data is not available to display. Check your authorised connection or retry.</section>:
+      view==='data'?<DataView data={data} documents={regulatoryDocuments} actions={remediationActions} onNavigate={onNavigate} can={can} previewMode={previewMode}/>:
+      view==='cards'?<CardView data={data} documents={regulatoryDocuments} onNavigate={onNavigate} can={can}/>:
+      <IntelligenceView relationships={relationships} onNavigate={onNavigate} can={can}/>}
+    <div className="ne-ai-banner"><div className="ne-ai-symbol">✦</div><div><span className="ne-overline">NOVENTRA INTELLIGENCE</span><h3>Insight beyond the numbers.</h3><p>Explore connected regulatory requirements, evidence and findings through the existing governed intelligence workspace.</p></div>{can('ai')&&<button type="button" onClick={()=>onNavigate('ai')}>Open Intelligence ↗</button>}</div>
+    {data.layouts?.length?<div className="ne-layout-select"><label>Saved layout <select value={data.active_layout?.id||''} onChange={e=>run(()=>onChangeLayout(e.target.value||null))}><option value="">Default</option>{data.layouts.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>:null}
+    <footer className="ne-footer">NOVENTRA · POWERED BY AI <span>Data access follows assigned roles · Human approval remains mandatory</span></footer>
+   </div>
+  </main>
  </div>;
 }
