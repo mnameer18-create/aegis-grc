@@ -36,3 +36,10 @@ Static checks: workflow JSON parsed; modified three Code node JS blocks compiled
 4. Reopen Regulatory Library without reuploading; consistent Data/Card/Intelligence results; distinguish candidates vs verified obligations.
 5. Incomplete parsing, API errors, rate limiting, and retry/resume paths produce accurate error/status and do not silently publish incomplete clauses.
 6. Verify role and organisation isolation; no unauthorized document access; no source PDF or secrets in GitHub.
+
+## Next-stage offline verification (8 December 2026)
+- Synthetically modeled 366 PDF pages with realistic bounded text lengths: split into **27 batches**, every page included, overlaps on boundary, maximum batch length 10,513 characters.
+- Synthetically modeled 12 PDF pages with six AI batch responses: generated six distinct candidates; all candidates retained `review_required` status; private source storage path preserved.
+- Negative test removing one AI batch response **correctly rejected** completion.
+- Note that these checks exercise workflow Code node logic with mock input. They **do not** test live n8n credentials, execution mode, AI response quality, client database integration, complete extraction, or actual PDFs.
+- Browser tab inspection showed Hostinger n8n on sign-in screen; available Chat-mode Browser connector is **read-only**. No live workflow deployment performed.
