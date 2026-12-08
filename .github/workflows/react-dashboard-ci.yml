@@ -1,0 +1,111 @@
+name: React Dashboard Build
+on:
+  push:
+    branches: [phase-react-dashboard-pilot]
+  pull_request:
+    paths:
+      - 'dashboard-react/**'
+      - 'index.html'
+      - '.github/workflows/react-dashboard-ci.yml'
+permissions:
+  contents: write
+jobs:
+  typecheck-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard-react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Typecheck and produce embedded dashboard assets
+        run: npm run build
+      - name: Assert required bundle and stylesheet
+        run: |
+          test -s ../modules/react-dashboard.js
+          test -s ../modules/react-dashboard.css
+      - name: Real Chromium smoke test (3 views, navigation, mobile)
+        run: npm run test:smoke
+      - name: Test integrated Noventra shell (mock authenticated session)
+        run: node tests/integration-smoke.mjs
+      - name: Capture synthetic preview screenshot
+        run: |
+          npm run dev -- --host 127.0.0.1 > /tmp/noventra-vite.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl --silent --fail http://127.0.0.1:5173/preview.html >/dev/null && break
+            sleep 1
+          done
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -n "$CHROME" ]; then
+            "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=1440,1200 --screenshot=../modules/react-dashboard-preview.png http://127.0.0.1:5173/preview.html
+            "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=1440,1200 --screenshot=../modules/react-dashboard-cards.png http://127.0.0.1:5173/preview.html?mode=cards
+            "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=1440,1200 --screenshot=../modules/react-dashboard-intelligence.png http://127.0.0.1:5173/preview.html?mode=intelligence
+          else
+            echo "Chrome is unavailable; skipping optional design screenshot"
+          fi
+      - name: Upload visual design screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: noventra-react-dashboard-preview
+          path: |
+            modules/react-dashboard-preview.png
+            modules/react-dashboard-cards.png
+            modules/react-dashboard-intelligence.png
+          if-no-files-found: ignore
+      - name: Upload build artifacts for independent review
+        uses: actions/upload-artifact@v4
+        with:
+          name: noventra-react-dashboard-build
+          path: |
+            modules/react-dashboard.js
+            modules/react-dashboard.css
+      - name: Package integrated Noventra test build (internal only)
+        working-directory: .
+        run: |
+          mkdir -p /tmp/noventra-integrated-test/modules
+          cp index.html /tmp/noventra-integrated-test/index.html
+          cp modules/* /tmp/noventra-integrated-test/modules/
+          cat > /tmp/noventra-integrated-test/READ_ME_FIRST.txt <<'TXT'
+          NOVENTRA EMERALD REACT — INTERNAL INTEGRATED TEST BUILD
+
+          This build has the real legacy Noventra shell plus embedded React dashboard.
+          Open index.html locally, or serve the extracted folder with a static HTTP server.
+
+          A legitimate, previously provisioned INTERNAL DEVELOPMENT TEST LOGIN is required.
+          This bundle connects to the EXISTING DEV SUPABASE project and configured n8n routes.
+          Do not distribute this bundle or credentials to clients.
+          Do not enter confidential client files; the trial environment is NOT isolated.
+
+          TEST JOURNEY:
+          1. Sign in with a valid internal test account
+          2. Open Dashboard; confirm emerald React sidebar and same live metrics
+          3. Switch Data, Card, Intelligence views; verify correct records
+          4. Change reporting period and save/reload layout
+          5. Click Regulatory Library, Gap, Remediation, CET; return to Dashboard
+          6. Sign out, confirm access closed, test roleless/BU scope denial
+          7. Log bugs with screenshots; the new dashboard is not production-approved
+
+          Built from a DRAFT pull request. Existing production main remains unchanged.
+          TXT
+      - name: Upload internal integrated static test bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: noventra-emerald-integrated-test
+          path: /tmp/noventra-integrated-test/
+          if-no-files-found: error
+      - name: Commit generated dashboard bundle and dependency lockfile to pilot branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/phase-react-dashboard-pilot'
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f modules/react-dashboard.js modules/react-dashboard.css dashboard-react/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "build: generated React dashboard assets and npm lockfile"
+            git push origin HEAD:phase-react-dashboard-pilot
+          fi
