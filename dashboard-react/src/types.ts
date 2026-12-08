@@ -31,6 +31,7 @@ export interface RemediationSummary {
  due_date?: string; revised_due_date?: string; owner_business_unit?: string
 }
 export interface DashboardProps {
+ embedded?: boolean;
  regulatoryDocuments?: RegulatoryDocumentSummary[];
  remediationActions?: RemediationSummary[];
  onSignOut?: () => void;
