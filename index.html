@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#eef3f8">
 <title>Noventra v0.10.2 — Powered by AI | Compliance</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Built by dashboard-react via Vite, committed only after acceptance -->
+<link rel="stylesheet" href="./modules/react-dashboard.css">
+<script defer src="./modules/react-dashboard.js" onload="window.dispatchEvent(new Event('noventra-react-ready'))"></script>
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:#202b3f;background:#edf2f7;--ink:#202b3f;--sub:#738198;--line:rgba(255,255,255,.86);--glass:rgba(255,255,255,.67);--accent:#397eb3;--border:rgba(96,123,153,.15);--shadow:0 18px 55px rgba(38,61,96,.075);--green:#347765;--amber:#997333;--red:#a6424d}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse 60% 42% at 4% -5%,#d5e3ff 0%,transparent 80%),radial-gradient(ellipse 49% 35% at 99% 9%,#e1d9f8 0%,transparent 80%),radial-gradient(ellipse 40% 40% at 60% 95%,#d5f0ed 0%,transparent 85%),#eef3f8;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #72b2ea;outline-offset:2px}.hidden{display:none!important}
@@ -221,7 +224,49 @@ function scopeBanner(){return state.access?.scope==='business_unit'?'<div class=
 function users(){const d=state.adminUsers||{},bus=d.business_units||[],roles=d.roles||[];return header('ADMINISTRATION','Users and roles','Assign one role per user. Business Unit roles need a unit. Every change is recorded in the audit trail; you cannot change your own role.')+'<section class="glass" style="padding:22px;margin-top:22px;overflow:auto"><table class="audit usertable"><thead><tr><th>User</th><th>Role</th><th>Business Unit</th><th>Last sign-in</th><th></th></tr></thead><tbody>'+(d.users||[]).map(u=>'<tr><td>'+esc(u.email)+'</td><td><select data-role-select><option value="none"'+(!u.is_active?' selected':'')+'>No access</option>'+roles.map(r=>'<option value="'+esc(r)+'"'+(u.is_active&&u.role===r?' selected':'')+'>'+esc(ROLE_LABELS[r]||r)+'</option>').join('')+'</select></td><td><select data-bu-select><option value="">—</option>'+bus.map(b=>'<option value="'+esc(b.code)+'"'+(u.business_unit_code===b.code?' selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></td><td>'+(u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString():'Never')+'</td><td><button class="btn small" data-role-save="'+esc(u.user_id)+'">Save</button></td></tr>').join('')+'</tbody></table></section>'}
 const views={home,regulatory,gap,remediation,reminders,cet,builder,ai,reports,audit,users};
 function renderDock(){document.getElementById('dock').innerHTML=pages.filter(x=>canPage(x[0])).map(x=>'<button data-page="'+x[0]+'" class="'+(state.page===x[0]?'active':'')+'"><span class="glyph">'+x[1]+'</span><span class="docktext">'+x[2]+'</span></button>').join('')}
-function render(){if(!state.user)return;if(!canPage(state.page))state.page=state.access?.default_page||'';const v=document.getElementById('view');if(!state.page){v.innerHTML=noAccess();renderDock();renderSheet();return}v.innerHTML=(['remediation','reminders','regulatory'].includes(state.page)?scopeBanner():'')+views[state.page]();v.querySelectorAll('[data-go],[data-page]').forEach(el=>{const k=el.dataset.go||el.dataset.page;if(k&&!canPage(k))el.remove()});renderDock();renderSheet()}
+function render(){
+ if(!state.user)return;
+ if(!canPage(state.page))state.page=state.access?.default_page||'';
+ const v=document.getElementById('view');
+ const ReactDashboard=window.NoventraDashboard;
+ // React owns this node only. The existing document listener, dock and sheets stay vanilla JS.
+ ReactDashboard?.unmount?.();
+ if(!state.page){v.innerHTML=noAccess();renderDock();renderSheet();return}
+ if(state.page==='home'&&ReactDashboard?.mount){
+   v.innerHTML='<div id="noventra-react-dashboard"></div>';
+   const clauses=state.live.regulatory?.clauses||[];
+   const clauseMap=new Map(clauses.map(c=>[String(c.id),c]));
+   const findings=state.live.gap?.findings||[];
+   const relationships=canPage('regulatory')&&canPage('gap')
+     ?findings.filter(f=>f.regulatory_clause_id&&clauseMap.has(String(f.regulatory_clause_id)))
+       .map(f=>({finding:f,clause:clauseMap.get(String(f.regulatory_clause_id))}))
+     :[];
+   ReactDashboard.mount(v.firstElementChild,{
+     data:state.dashboard,
+     relationships,
+     permissions:state.access?.permissions||[],
+     roleLabel:state.access?.role_label||'Compliance user',
+     onNavigate:page=>{if(canPage(page)){state.page=page;render()}},
+     onRefresh:async()=>{await Promise.all([loadDashboard(),loadLiveCompliance()]);render()},
+     onSave:async payload=>{
+       if(!canPage('home'))throw new Error('Access denied');
+       const {data,error}=await sb.rpc('save_phase9_dashboard_layout_v1',
+         {p_payload:{...payload,layout_id:state.dashboard.active_layout?.id||null}});
+       if(error)throw new Error(friendlyError(error));
+       await loadDashboard(data.layout_id||null);
+       render();
+     },
+     onChangeLayout:async id=>{await loadDashboard(id);render()},
+     onApplyFilters:async filters=>{await loadDashboard(state.dashboard.active_layout?.id||null,filters);render()}
+   });
+   renderDock();renderSheet();return;
+ }
+ // Fallback: exact existing dashboard and all non-dashboard modules remain unchanged.
+ v.innerHTML=(['remediation','reminders','regulatory'].includes(state.page)?scopeBanner():'')+views[state.page]();
+ v.querySelectorAll('[data-go],[data-page]').forEach(el=>{const k=el.dataset.go||el.dataset.page;if(k&&!canPage(k))el.remove()});
+ renderDock();renderSheet();
+}
+window.addEventListener('noventra-react-ready',()=>{if(state.user&&state.page==='home')render()});
 function renderAuth(msg=''){document.getElementById('auth-root').innerHTML='<section class="authgate"><div class="glass authcard"><div class="brand"><div class="mark">N</div><div class="brandname">Noventra<span>.</span><span class="brandnote">Powered by AI</span></div></div><h1>Sign in to Noventra.</h1><p class="sub">Access the protected Compliance workspace.</p>'+(msg?'<div class="banner">'+esc(msg)+'</div>':'')+'<form id="login"><label class="field">Email<input name="email" type="email" required autocomplete="username"></label><label class="field">Password<input name="password" type="password" required autocomplete="current-password"></label><button class="btn primary" type="submit">Sign in</button></form></div></section>'}
 async function loadUploadContext(){if(!(can('regulatory_upload')||can('internal_upload')||can('evidence_upload')||canPage('remediation')))return;const {data,error}=await sb.rpc('get_secure_upload_context_v1');if(!error&&data)state.context=data}
 async function loadRegulatoryLibraryV2(documentId){if(!canPage('regulatory'))return;const {data,error}=await sb.rpc('get_regulatory_library_v2',{p_document_id:documentId||state.live.selection.regDocument||null,p_include_test:!!state.live.filters.includeTest});if(!error&&data){state.live.regulatory=data;if(data.selected_document_id)state.live.selection.regDocument=data.selected_document_id}}
