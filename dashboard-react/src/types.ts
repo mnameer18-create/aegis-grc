@@ -21,7 +21,19 @@ export interface DashboardData {
 export interface LinkClause { id?: string; clause_number?: string; clause_title?: string; document_title?: string; classification?: string; page_start?: number }
 export interface LinkFinding { id?: string; regulatory_clause_id?: string; finding_summary?: string; status?: string; outcome?: string; ai_proposed_outcome?: string }
 export interface Relationship { clause: LinkClause; finding: LinkFinding }
+
+export interface RegulatoryDocumentSummary {
+ id?: string; title?: string; document_code?: string; clause_count?: number; pending_review_count?: number;
+ review_status?: string; is_test_data?: boolean
+}
+export interface RemediationSummary {
+ id?: string; action_title?: string; status?: string; priority?: string; severity?: string;
+ due_date?: string; revised_due_date?: string; owner_business_unit?: string
+}
 export interface DashboardProps {
+ regulatoryDocuments?: RegulatoryDocumentSummary[];
+ remediationActions?: RemediationSummary[];
+ onSignOut?: () => void;
  initialView?: ViewMode;
  previewMode?: boolean;
  data: DashboardData;
